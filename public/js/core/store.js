@@ -51,6 +51,7 @@ export const state = {
   auth: {mode: 'login', email: '', error: '', notice: ''},
   route: 'home', segments: [],
   search: '', communitySearch: '', communityFilter: 'all',
+  crossQuery: '', crossType: 'all', crossCourse: 'all',
   modal: null, expanded: new Set(), flashIndex: {}, examTerm: 'mid', openAnswers: new Set(), qaExpanded: false,
   courseScope: 'year', focusQuestion: null,
   contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
@@ -62,7 +63,9 @@ export const isAdmin = () => state.me?.role === 'admin';
 /** Xóa mọi thứ của người dùng trước khỏi giao diện. */
 export function resetView() {
   Object.assign(state, {
-    search: '', communitySearch: '', communityFilter: 'all', modal: null, expanded: new Set(), flashIndex: {},
+    search: '', communitySearch: '', communityFilter: 'all',
+    crossQuery: '', crossType: 'all', crossCourse: 'all',
+    modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
     me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices()
   });

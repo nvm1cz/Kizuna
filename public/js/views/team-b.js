@@ -4,8 +4,9 @@ import {local,state,mastered,unlocked} from '../core/store.js';
 import {esc,link,options,courseOptions,topicOptions} from './helpers.js';
 import {readWorkspace,relatedNodes,workedExamples,matchingPeers,mergeMistakes} from '../core/team-b.js';
 import {resetTeamBRemote} from '../core/team-b-remote.js';
+import {crossSearchPage} from './vinh-search.js';
 
-const routes = [['roadmap','Lộ trình cá nhân'],['related','Kiến thức liên môn'],['examples','Ví dụ có hướng dẫn'],['mistakes','Nhật ký lỗi sai'],['buddies','Tìm bạn học']];
+const routes = [['search','Tìm kiếm xuyên môn'],['roadmap','Lộ trình cá nhân'],['related','Kiến thức liên môn'],['examples','Ví dụ có hướng dẫn'],['mistakes','Nhật ký lỗi sai'],['buddies','Tìm bạn học']];
 const btn=(path,label)=>link(path,'btn btn-soft',esc(label));
 const submit=label=>'<button type="submit" class="btn btn-primary">'+esc(label)+'</button>';
 const field=(label,html)=>'<div class="field"><label>'+esc(label)+'</label>'+html+'</div>';
@@ -91,7 +92,7 @@ function buddiesPage(){
 
 export function teamBPage(){
   const [,tab='roadmap',id,entryId]=state.segments,w=work();
-  const bodies={roadmap:()=>roadmapPage(w),related:()=>relatedPage(id),examples:()=>examplesPage(id),mistakes:()=>mistakesPage(w,id,entryId),buddies:()=>buddiesPage(w)};
+  const bodies={search:()=>crossSearchPage(),roadmap:()=>roadmapPage(w),related:()=>relatedPage(id),examples:()=>examplesPage(id),mistakes:()=>mistakesPage(w,id,entryId),buddies:()=>buddiesPage(w)};
   return '<section class="stack tb-workspace"><header><span class="tag">Team B · thử nghiệm</span><h1>Không gian học tập</h1></header><nav class="tabs" aria-label="Công cụ học tập">'+routes.map(([key,label])=>link('team-b/'+key,'tab',esc(label),key===tab?'aria-current="page"':'')).join('')+'</nav>'+
     (bodies[tab]||bodies.roadmap)()+'</section>';
 }

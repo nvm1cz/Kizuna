@@ -69,6 +69,9 @@ const actions = {
   'open-file': el => openFile(el.dataset.path),
   'open-notice': el => openNotice(el.dataset.id, el.dataset.link),
   'read-all': readAll,
+  'tb-search-type': el => { state.crossType = el.dataset.type || 'all'; render(); },
+  'tb-search-preset': el => { state.crossQuery = el.dataset.term || ''; state.crossType = 'all'; render(); },
+  'tb-search-reset': () => { state.crossQuery = ''; state.crossType = 'all'; state.crossCourse = 'all'; render(); },
   ...adminActions,
   ...teamBActions
 };
@@ -104,7 +107,7 @@ document.addEventListener('submit', async ev => {
 });
 
 document.addEventListener('input', ev => {
-  const key = {'course-search': 'search', 'qa-search': 'communitySearch'}[ev.target.id];
+  const key = {'course-search': 'search', 'qa-search': 'communitySearch', 'tb-cross-search': 'crossQuery'}[ev.target.id];
   if (!key) return;
   const {id, value, selectionStart} = ev.target;
   state[key] = value;
@@ -115,12 +118,15 @@ document.addEventListener('input', ev => {
   try { input?.setSelectionRange(selectionStart, selectionStart); } catch { /* trình duyệt không hỗ trợ */ }
 });
 document.addEventListener('compositionend', ev => {
-  if (['course-search', 'qa-search'].includes(ev.target.id)) ev.target.dispatchEvent(new Event('input', {bubbles: true}));
+  if (['course-search', 'qa-search', 'tb-cross-search'].includes(ev.target.id)) ev.target.dispatchEvent(new Event('input', {bubbles: true}));
 });
 
 document.addEventListener('change', ev => {
   const el = ev.target;
-  if (el.dataset.topics) {
+  if (el.id === 'tb-search-course') {
+    state.crossCourse = el.value || 'all';
+    render();
+  } else if (el.dataset.topics) {
     const topic = document.getElementById(el.dataset.topics);
     if (topic) { topic.innerHTML = topicOptions(el.value); topic.disabled = !el.value; }
   } else if (el.id === 'pf-school') {
