@@ -52,6 +52,7 @@ export const state = {
   route: 'home', segments: [],
   search: '', communitySearch: '', communityFilter: 'all',
   crossQuery: '', crossType: 'all', crossCourse: 'all',
+  compareNodeId: '', compareSelected: null,
   modal: null, expanded: new Set(), flashIndex: {}, examTerm: 'mid', openAnswers: new Set(), qaExpanded: false,
   courseScope: 'year', focusQuestion: null,
   contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
@@ -65,6 +66,7 @@ export function resetView() {
   Object.assign(state, {
     search: '', communitySearch: '', communityFilter: 'all',
     crossQuery: '', crossType: 'all', crossCourse: 'all',
+    compareNodeId: '', compareSelected: null,
     modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
     me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices()

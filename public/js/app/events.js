@@ -1,6 +1,7 @@
 /** Gắn sự kiện. Nút bấm dùng data-action="tên", tra trong bảng actions. */
 import {getNode} from '../core/catalog.js';
 import {local, state} from '../core/store.js';
+import {MAX_COMPARE, toggleSelection} from '../core/vinh-compare.js';
 import {majorOptions, topicOptions} from '../views/helpers.js';
 import {adminActions, adminSubmits, pickFile} from './admin-flow.js';
 import {authSubmits, enter, saveProfile, setAuthMode, showAuthError, signOut} from './auth-flow.js';
@@ -72,6 +73,14 @@ const actions = {
   'tb-search-type': el => { state.crossType = el.dataset.type || 'all'; render(); },
   'tb-search-preset': el => { state.crossQuery = el.dataset.term || ''; state.crossType = 'all'; render(); },
   'tb-search-reset': () => { state.crossQuery = ''; state.crossType = 'all'; state.crossCourse = 'all'; render(); },
+  'tb-compare-toggle': el => {
+    const res = toggleSelection(state.compareSelected || [], el.dataset.id, MAX_COMPARE);
+    if (res.limited) return notify(`Chỉ chọn tối đa ${MAX_COMPARE} tài liệu để so sánh.`);
+    state.compareSelected = res.ids;
+    render();
+  },
+  'tb-compare-reset': () => { state.compareSelected = null; render(); },
+  'tb-compare-clear': () => { state.compareSelected = []; render(); },
   ...adminActions,
   ...teamBActions
 };
@@ -125,6 +134,13 @@ document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'tb-search-course') {
     state.crossCourse = el.value || 'all';
+    render();
+  } else if (el.id === 'tb-compare-node') {
+    state.compareNodeId = el.value || '';
+    state.compareSelected = null;
+    if (state.route === 'team-b' && state.segments[1] === 'compare' && el.value) {
+      location.hash = '#/team-b/compare/' + el.value;
+    }
     render();
   } else if (el.dataset.topics) {
     const topic = document.getElementById(el.dataset.topics);
