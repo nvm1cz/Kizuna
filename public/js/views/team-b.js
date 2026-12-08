@@ -10,10 +10,12 @@ import {glossaryPage} from './vinh-glossary.js';
 import {formulasPage} from './vinh-formulas.js';
 import {analyticsPage} from './vinh-analytics.js';
 import {studyPlanPage} from './study-plan.js';
+import {materialsPage} from './materials.js';
 
 const routes = [
   ['search','Tìm kiếm xuyên môn'],
   ['compare','So sánh tài liệu'],
+  ['materials','Lọc tài liệu'],
   ['glossary','Từ điển thuật ngữ'],
   ['formulas','Tuyển tập công thức'],
   ['analytics','Phân tích học tập'],
@@ -112,6 +114,7 @@ export function teamBPage(){
   const bodies={
     search:()=>crossSearchPage(),
     compare:()=>comparePage(id),
+    materials:()=>materialsPage(id),
     glossary:()=>glossaryPage(id),
     formulas:()=>formulasPage(id),
     analytics:()=>analyticsPage(),
@@ -134,6 +137,6 @@ export function teamBPlanLink(id){
 
 export function teamBNodeTools(id){
   return '<div class="tb-node-tools"><strong>Công cụ học tập</strong><div class="row">'+
-    btn('team-b/compare/'+id,'So sánh tài liệu')+btn('team-b/related/'+id,'Kiến thức liên môn')+btn('team-b/examples/'+id,'Ví dụ có hướng dẫn')+btn('team-b/mistakes/'+id,'Ghi lỗi sai')+
+    btn('team-b/compare/'+id,'So sánh tài liệu')+btn('team-b/materials/'+id,'Lọc tài liệu')+btn('team-b/related/'+id,'Kiến thức liên môn')+btn('team-b/examples/'+id,'Ví dụ có hướng dẫn')+btn('team-b/mistakes/'+id,'Ghi lỗi sai')+
     teamBPlanLink(id)+'</div></div>';
 }

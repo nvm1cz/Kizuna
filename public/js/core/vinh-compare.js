@@ -377,7 +377,7 @@ export function materialsForNode(node) {
       usedPresetIds.add(match.id);
       list.push({...match, title: res.title || match.title, by: res.by || '', filePath: res.filePath || null, fromNode: true});
     } else {
-      list.push({...inferMaterialMeta(res, idx), fromNode: true});
+      list.push({...inferMaterialMeta(res, idx), fromNode: true, metadataEstimated: true});
     }
   });
 

@@ -1,14 +1,18 @@
 /** Trang một Node (chủ đề). */
 import {getCourse, getNode} from '../core/catalog.js';
 import {missingPrereqs, nextStepTo, followers} from '../core/learning-path.js';
+import {materialProfile, MATERIAL_PURPOSES} from '../core/materials.js';
 import {local, state, STATUS, getStatus, unlocked, mastered, hasEmpathy, empathyCount} from '../core/store.js';
+import {materialsForNode} from '../core/vinh-compare.js';
 import {documentLink, esc, link} from './helpers.js';
 import {ico} from './icons.js';
 import {offlineNote, questionCard} from './questions.js';
 import {teamBNodeTools, teamBPlanLink} from './team-b.js';
 
-const resource = (r, main = false) => documentLink(r, `resource ${main ? 'is-main' : ''}`,
-  `<span class="paper-icon">${ico(r.filePath ? 'file' : 'book', 22)}</span><span><strong>${esc(r.title)}</strong><small>${main ? 'Nên đọc trước' : 'Đọc thêm'}${r.by ? ` · ${esc(r.by)} đóng góp` : ''}</small></span>${ico('external', 18)}`);
+const purposes = new Map(MATERIAL_PURPOSES);
+const resource = (r, metadata, main = false) => documentLink(r, `resource ${main ? 'is-main' : ''}`,
+  `<span class="paper-icon">${ico(r.filePath ? 'file' : 'book', 22)}</span><span><strong>${esc(r.title)}</strong><small>${main ? 'Nên đọc trước' : 'Đọc thêm'}${r.by ? ` · ${esc(r.by)} đóng góp` : ''}</small>
+  <small>${[metadata.level, metadata.language, metadata.duration, purposes.get(metadata.purpose), metadata.estimated ? 'Phân loại ước tính' : ''].filter(Boolean).map(esc).join(' · ')}</small></span>${ico('external', 18)}`);
 
 function lockedPage(n, c) {
   const missing = missingPrereqs(n.id, local.progress), next = nextStepTo(n.id, local.progress);
@@ -35,11 +39,12 @@ export function nodePage(id) {
   const selected = getStatus(id), questions = state.qa.questions.filter(q => q.nodeId === id);
   const index = Math.max(0, Math.min(n.flash.length - 1, state.flashIndex[id] || 0)), flash = n.flash[index];
   const shown = local.answers[id]?.includes(index), voted = hasEmpathy('node', id);
-  const [main, ...more] = n.resources;
+  const materialMeta = materialsForNode(n).filter(item => item.fromNode).map(materialProfile);
+  const resources = (n.resources || []).map((item, index) => resource(item, materialMeta[index], index === 0)).join('');
 
   const bodies = [
     `<p class="summary">${esc(n.summary)}</p>`,
-    `${main ? resource(main, true) : '<p class="muted">Chưa có tài liệu.</p>'}${more.map(r => resource(r)).join('')}<p class="contribute-hint">${link(`contribute/send/${id}`, 'text-link', `${ico('gift', 18)} Đóng góp tài liệu cho chủ đề này`)}</p>`,
+    `${resources || '<p class="muted">Chưa có tài liệu.</p>'}<p class="contribute-hint">${link(`contribute/send/${id}`, 'text-link', `${ico('gift', 18)} Đóng góp tài liệu cho chủ đề này`)}</p>`,
     n.pitfall ? `<div class="pitfall">${ico('alert', 22)}<p>${esc(n.pitfall)}</p></div>` : '<p class="muted">Chưa có cảnh báo.</p>',
     !flash ? '<p class="muted">Chưa có câu hỏi.</p>' : `<div class="flash"><p class="flash-q">${esc(flash.q)}</p>${shown ? `<div class="answer">${esc(flash.a)}</div>` : ''}
       <div class="row"><button type="button" class="btn btn-soft" data-action="quiz-toggle" data-id="${id}" data-index="${index}" aria-expanded="${Boolean(shown)}">${shown ? 'Ẩn giải thích' : 'Xem giải thích'}</button>

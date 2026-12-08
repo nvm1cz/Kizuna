@@ -35,6 +35,11 @@ function courseNodePool(courseId){
   return [...pool.values()];
 }
 export const teamBSubmits={
+  'tb-material-filters':data=>{
+    state.materialFilters=Object.fromEntries(['course','level','language','maxMinutes','purpose'].map(name=>[name,value(data,name)]));
+    render();
+    requestAnimationFrame(()=>document.getElementById('tb-material-results')?.focus());
+  },
   'tb-plan':data=>{
     const courseId=value(data,'course'), goal=value(data,'goal'), minutes=Number(data.get('minutes'));
     ok(getCourse(courseId),'Hãy chọn môn học.');ok(['foundation','exam','practice'].includes(goal),'Mục tiêu không hợp lệ.');ok(Number.isFinite(minutes)&&minutes>=5&&minutes<=1440,'Thời gian từ 5 đến 1440 phút.');
@@ -86,6 +91,11 @@ export const teamBSubmits={
   }
 };
 export const teamBActions={
+  'tb-material-reset':()=>{
+    state.materialFilters={};
+    render();
+    requestAnimationFrame(()=>document.getElementById('tb-material-results')?.focus());
+  },
   'tb-schedule-toggle':guarded(el=>{
     const w=get(), task=w.schedule?.tasks.find(item=>item.nodeId===el.dataset.id);
     ok(task,'Không tìm thấy nhiệm vụ.');
