@@ -39,6 +39,14 @@
 .tb-sim-metrics dd {margin:2px 0 0;font-weight:700}
 @media (max-width:720px) {.tb-sim-layout {grid-template-columns:1fr}}
 
+.tb-concept-head {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.tb-concept-head p {margin:4px 0 0}
+.tb-concept-table {min-width:485px;table-layout:fixed}
+.tb-concept-table th:first-child {width:105px}
+.tb-concept-table td {overflow-wrap:anywhere}
+.tb-concept-links {flex-wrap:wrap;margin-top:14px;gap:6px 16px}
+.tb-concept-wrap:focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+
 /* No.5 — Tìm kiếm xuyên môn */
 .tb-search-bar {display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;margin-top:14px}
 .tb-search-select {min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}
