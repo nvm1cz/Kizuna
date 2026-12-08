@@ -124,6 +124,7 @@ export function computeAnalytics({
   answers = {},
   guideChecks = {},
   plan = null,
+  schedule = null,
   courses = [],
   nodes = [],
   period = 'day',
@@ -192,11 +193,11 @@ export function computeAnalytics({
     if (b) b.mistakes += 1;
   }
 
-  // Tỷ lệ hoàn thành kế hoạch học tập: ưu tiên lộ trình cá nhân (No.2) nếu đã tạo, nếu chưa dùng tiến độ tổng thể
+  const scheduledTasks = Array.isArray(schedule?.tasks) ? schedule.tasks : null;
   const plannedIds = Array.isArray(plan?.result?.planned) ? plan.result.planned.map(p => p.id) : [];
   const hasPersonalPlan = plannedIds.length > 0;
-  const planTotal = hasPersonalPlan ? plannedIds.length : nodes.length;
-  const planDone = hasPersonalPlan
+  const planTotal = scheduledTasks?.length ?? (hasPersonalPlan ? plannedIds.length : nodes.length);
+  const planDone = scheduledTasks ? scheduledTasks.filter(task => task.done).length : hasPersonalPlan
     ? plannedIds.filter(id => progress[id] === 'clear').length
     : nodes.filter(n => progress[n.id] === 'clear').length;
   const planRate = planTotal ? Math.round((planDone / planTotal) * 100) : 0;
@@ -244,12 +245,13 @@ export function computeAnalytics({
       hasSample: logs.some(l => l.sample)
     },
     plan: {
-      hasPersonalPlan,
-      courseId: plan?.courseId || '',
+      hasPersonalPlan: Boolean(scheduledTasks) || hasPersonalPlan,
+      isScheduled: Boolean(scheduledTasks),
+      courseId: (scheduledTasks ? schedule.courseId : plan?.courseId) || '',
       done: planDone,
       total: planTotal,
       rate: planRate,
-      budgetMinutes: Number(plan?.minutes || 0)
+      budgetMinutes: scheduledTasks ? scheduledTasks.reduce((sum, task) => sum + task.minutes, 0) : Number(plan?.minutes || 0)
     },
     byCourse,
     stuckNodes

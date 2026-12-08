@@ -97,6 +97,7 @@ export function analyticsPage() {
     answers: local.answers,
     guideChecks: local.guideChecks,
     plan: w.plan,
+    schedule: w.schedule,
     courses,
     nodes,
     period
@@ -104,6 +105,9 @@ export function analyticsPage() {
 
   const periodLabel = period === 'week' ? '4 tuần gần nhất' : '7 ngày gần nhất';
   const planCourse = data.plan.courseId ? getCourse(data.plan.courseId) : null;
+  const planDetail = data.plan.isScheduled
+    ? `${data.plan.done}/${data.plan.total} nhiệm vụ đã hoàn thành`
+    : `${data.plan.done}/${data.plan.total} chủ đề đã thông suốt`;
 
   return `<section class="node-step">
     <div class="tb-analytics-head">
@@ -136,7 +140,7 @@ export function analyticsPage() {
       <article class="tb-stat-card">
         <span class="muted">Hoàn thành kế hoạch</span>
         <strong>${data.plan.rate}%</strong>
-        <small class="muted">${data.plan.done}/${data.plan.total} chủ đề đã thông suốt</small>
+        <small class="muted">${planDetail}</small>
       </article>
     </div>
 
@@ -152,14 +156,15 @@ export function analyticsPage() {
     <div class="tb-plan-box">
       ${planRing(data.plan.rate)}
       <div class="tb-plan-info">
-        <strong>${data.plan.hasPersonalPlan
+        <strong>${data.plan.isScheduled ? `Kế hoạch học tập — ${esc(planCourse?.name || 'Môn đã chọn')}` : data.plan.hasPersonalPlan
           ? `Lộ trình cá nhân — ${esc(planCourse?.name || 'Môn đã chọn')}`
           : 'Tiến độ tổng thể trên bản đồ kiến thức'}</strong>
-        <p class="muted">${data.plan.hasPersonalPlan
+        <p class="muted">${data.plan.isScheduled ? `${planDetail} trong lịch đã xếp.` : data.plan.hasPersonalPlan
           ? `Đã thông suốt ${data.plan.done}/${data.plan.total} chủ đề trong kế hoạch (${data.plan.budgetMinutes} phút dự kiến).`
           : `Bạn chưa tạo lộ trình riêng nên hệ thống đang tính theo ${data.plan.done}/${data.plan.total} Node của toàn bộ môn học.`}</p>
         <div class="row">
-          ${link('team-b/roadmap', 'btn btn-soft', data.plan.hasPersonalPlan ? 'Cập nhật lộ trình cá nhân' : 'Tạo kế hoạch học tập ngay')}
+          ${link('team-b/plan', 'btn btn-soft', data.plan.isScheduled ? 'Xem kế hoạch học tập' : 'Tạo kế hoạch học tập')}
+          ${!data.plan.isScheduled && data.plan.hasPersonalPlan ? link('team-b/roadmap', 'btn btn-ghost', 'Cập nhật lộ trình cá nhân') : ''}
           ${link('team-b/mistakes', 'btn btn-ghost', 'Xem nhật ký lỗi sai')}
         </div>
       </div>

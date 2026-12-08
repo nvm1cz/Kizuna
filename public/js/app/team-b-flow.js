@@ -1,8 +1,9 @@
 /** Luồng riêng của Team B, không ghi vào Supabase production. */
-import {courses,nodes,getNode,getCourse} from '../core/catalog.js';
+import {nodes,getNode,getCourse} from '../core/catalog.js';
 import {local,state} from '../core/store.js';
 import {planLearning,readWorkspace,saveWorkspace,upsertMistake,diagnosticWeakNodes,readDiagnostic,recordDiagnosticResult,mergeMistakes} from '../core/team-b.js';
 import {resetTeamBRemote} from '../core/team-b-remote.js';
+import {editStudyTask,makeStudySchedule} from '../core/study-plan.js';
 import {runtime} from './runtime.js';
 import {notify,render} from './render.js';
 const uid=()=>state.user?.id;
@@ -27,6 +28,12 @@ export async function refreshTeamB(){
 const requireRemote=()=>ok(remote().status==='ready','Backend Team B chưa sẵn sàng. Hãy thử tải lại.');
 const finish=async (msg,owner=uid())=>{stillOwner(owner);await refreshTeamB();if(uid()===owner)notify(msg)};
 const guarded=fn=>async el=>{if(state.busy)return;state.busy=true;try{await fn(el)}catch(e){notify(e.message,true)}finally{state.busy=false}};
+function courseNodePool(courseId){
+  const pool=new Map();
+  const add=id=>{if(pool.has(id))return;const n=getNode(id);if(!n)return;pool.set(id,n);(n.deps||[]).forEach(add)};
+  nodes.filter(n=>n.courseId===courseId).forEach(n=>add(n.id));
+  return [...pool.values()];
+}
 export const teamBSubmits={
   'tb-plan':data=>{
     const courseId=value(data,'course'), goal=value(data,'goal'), minutes=Number(data.get('minutes'));
@@ -35,11 +42,23 @@ export const teamBSubmits={
     if(imported){let result;try{result=JSON.parse(imported)}catch{throw Error('JSON chẩn đoán không hợp lệ.')}ok(result.courseId===courseId,'Kết quả chẩn đoán không thuộc môn đã chọn.');recordDiagnosticResult(uid(),result,nodes);}
     const assessed=diagnosticWeakNodes(readDiagnostic(uid(),courseId),courseId,nodes);
     const weak=[...new Set([...data.getAll('weak').map(String).filter(id=>getNode(id)?.courseId===courseId),...assessed])];
-    // Keep all known nodes for dependency checks; restrict suggested nodes to course + prerequisite closure.
-    const pool=new Map(), add=id=>{if(pool.has(id))return;const n=getNode(id);if(!n)return;pool.set(id,n);(n.deps||[]).forEach(add)};
-    nodes.filter(n=>n.courseId===courseId).forEach(n=>add(n.id));
-    const w=get();w.plan={courseId,goal,minutes,weak,diagnosticCount:assessed.length,result:planLearning([...pool.values()],local.progress,weak,goal,minutes)};
+    const w=get();w.plan={courseId,goal,minutes,weak,diagnosticCount:assessed.length,result:planLearning(courseNodePool(courseId),local.progress,weak,goal,minutes)};
     save(w);redraw('Đã tạo lộ trình.');
+  },
+  'tb-schedule':data=>{
+    const courseId=value(data,'course');
+    ok(getCourse(courseId),'Hãy chọn môn học.');
+    const w=get();
+    const weak=diagnosticWeakNodes(readDiagnostic(uid(),courseId),courseId,nodes);
+    w.schedule=makeStudySchedule({
+      courseId, examDate:value(data,'examDate'), deadline:value(data,'deadline'), dailyMinutes:Number(data.get('dailyMinutes'))
+    },courseNodePool(courseId),local.progress,weak);
+    save(w);redraw('Đã tạo kế hoạch học tập.');
+  },
+  'tb-schedule-edit':data=>{
+    const w=get();
+    w.schedule=editStudyTask(w.schedule,{nodeId:value(data,'node'),date:value(data,'date'),minutes:Number(data.get('minutes'))},nodes);
+    save(w);redraw('Đã lưu thay đổi nhiệm vụ.');
   },
   'tb-mistake':async data=>{
     const owner=uid(),w=get(),old=value(data,'id'),nodeId=value(data,'node'),error=value(data,'error'),cause=value(data,'cause'),fix=value(data,'fix');
@@ -67,6 +86,17 @@ export const teamBSubmits={
   }
 };
 export const teamBActions={
+  'tb-schedule-toggle':guarded(el=>{
+    const w=get(), task=w.schedule?.tasks.find(item=>item.nodeId===el.dataset.id);
+    ok(task,'Không tìm thấy nhiệm vụ.');
+    const hasFocus=document.activeElement===el;
+    task.done=!task.done;
+    save(w);redraw(task.done?'Đã đánh dấu hoàn thành.':'Đã đánh dấu chưa hoàn thành.');
+    if(hasFocus)requestAnimationFrame(()=>{
+      const replacement=[...document.querySelectorAll('[data-action="tb-schedule-toggle"]')].find(button=>button.dataset.id===task.nodeId);
+      replacement?.focus({preventScroll:true});
+    });
+  }),
   'tb-refresh':guarded(()=>refreshTeamB()),
   'tb-mistake-delete':guarded(async el=>{
     if(!window.confirm('Xóa lỗi sai này?'))return;

@@ -5,7 +5,7 @@ import {local, state, STATUS, getStatus, unlocked, mastered, hasEmpathy, empathy
 import {documentLink, esc, link} from './helpers.js';
 import {ico} from './icons.js';
 import {offlineNote, questionCard} from './questions.js';
-import {teamBNodeTools} from './team-b.js';
+import {teamBNodeTools, teamBPlanLink} from './team-b.js';
 
 const resource = (r, main = false) => documentLink(r, `resource ${main ? 'is-main' : ''}`,
   `<span class="paper-icon">${ico(r.filePath ? 'file' : 'book', 22)}</span><span><strong>${esc(r.title)}</strong><small>${main ? 'Nên đọc trước' : 'Đọc thêm'}${r.by ? ` · ${esc(r.by)} đóng góp` : ''}</small></span>${ico('external', 18)}`);
@@ -15,7 +15,7 @@ function lockedPage(n, c) {
   return `${link(`course/${c.id}`, 'back-link', `${ico('back', 18)} ${esc(c.name)}`)}
   <section class="locked-page"><span class="lock-mark">${ico('lock', 34)}</span><h1>${esc(n.title)}</h1><p>Chủ đề này mở khóa khi bạn thông suốt:</p>
   <ul>${missing.map(m => `<li>${ico(unlocked(m.id) ? 'compass' : 'lock', 18)} ${esc(m.title)}</li>`).join('')}</ul>
-  ${link(`node/${next.id}`, 'btn btn-primary', `Học ${esc(next.title)}`)}</section>`;
+  ${link(`node/${next.id}`, 'btn btn-primary', `Học ${esc(next.title)}`)} ${teamBPlanLink(n.id)}</section>`;
 }
 
 function unlockPanel(n) {

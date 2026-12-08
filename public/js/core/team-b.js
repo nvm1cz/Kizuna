@@ -86,11 +86,13 @@ function key(uid) {
   return 'hustree-team-b-v1:' + uid;
 }
 export function readWorkspace(uid, storage=globalThis.localStorage) {
-  if (!uid) return {mistakes:[], requests:[], buddy:null, plan:null};
+  const empty = {mistakes:[], requests:[], buddy:null, plan:null, schedule:null};
+  if (!uid) return empty;
   try {
     const v=JSON.parse(storage.getItem(key(uid))||'null')||{};
-    return {mistakes:Array.isArray(v.mistakes)?v.mistakes:[],requests:Array.isArray(v.requests)?v.requests:[],buddy:v.buddy||null,plan:v.plan||null};
-  } catch { return {mistakes:[],requests:[],buddy:null,plan:null}; }
+    const schedule = Array.isArray(v.schedule?.tasks) ? {...v.schedule, unplanned:Array.isArray(v.schedule.unplanned)?v.schedule.unplanned:[]} : null;
+    return {mistakes:Array.isArray(v.mistakes)?v.mistakes:[],requests:Array.isArray(v.requests)?v.requests:[],buddy:v.buddy||null,plan:v.plan||null,schedule};
+  } catch { return empty; }
 }
 export function saveWorkspace(uid, workspace, storage=globalThis.localStorage) {
   storage.setItem(key(uid),JSON.stringify(workspace));
