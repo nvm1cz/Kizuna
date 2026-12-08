@@ -88,6 +88,31 @@ export function createBackend(client, home) {
     saveState: (uid, {answers, guideChecks}) => data(client.from('study_state')
       .upsert({user_id: uid, answers, guide_checks: guideChecks}, {onConflict: 'user_id'})),
 
+    // Team B: requires supabase/06_team_b.sql. All access controlled by RLS.
+    async tbMistakes(uid) {
+      const rows=await data(client.from('tb_mistakes').select('id,node_id,error,cause,fix,updated_at').eq('user_id',uid).order('updated_at',{ascending:false}).limit(500));
+      return rows.map(r=>({id:r.id,nodeId:r.node_id,error:r.error,cause:r.cause,fix:r.fix,updatedAt:r.updated_at,cloud:true}));
+    },
+    tbSaveMistake: (uid,e)=>data(client.from('tb_mistakes').upsert({id:e.id,user_id:uid,node_id:e.nodeId,error:e.error,cause:e.cause,fix:e.fix,updated_at:e.updatedAt},{onConflict:'id'}).select('id').single()),
+    tbDeleteMistake: (uid,id)=>data(client.from('tb_mistakes').delete().eq('id',id).eq('user_id',uid).select('id').single()),
+    async tbBuddySnapshot(uid) {
+      const [profile,requests]=await Promise.all([
+        data(client.from('tb_buddy_profiles').select('user_id,nickname,course_id,node_id,goal').eq('user_id',uid).maybeSingle()),
+        data(client.from('tb_buddy_requests').select('id,sender_id,recipient_id,status,created_at').order('created_at',{ascending:false}).limit(200))
+      ]);
+      const peers=profile?await data(client.from('tb_buddy_profiles').select('user_id,nickname,course_id,node_id,goal').eq('course_id',profile.course_id).neq('user_id',uid).limit(200)):[];
+      const ids=[...new Set(requests.flatMap(r=>[r.sender_id,r.recipient_id]).filter(x=>x!==uid))];
+      const names=ids.length?await data(client.from('tb_buddy_profiles').select('user_id,nickname').in('user_id',ids)):[];
+      const byId=new Map(names.map(x=>[x.user_id,x.nickname]));
+      const convert=r=>({id:r.user_id,name:r.nickname,courseId:r.course_id,nodeId:r.node_id||'',goal:r.goal});
+      return {profile:profile?convert(profile):null,peers:peers.map(convert),requests:requests.map(r=>({id:r.id,senderId:r.sender_id,recipientId:r.recipient_id,status:r.status,otherName:byId.get(r.sender_id===uid?r.recipient_id:r.sender_id)||'Người dùng',incoming:r.recipient_id===uid}))};
+    },
+    tbPublishBuddy: (uid,p)=>data(client.from('tb_buddy_profiles').upsert({user_id:uid,nickname:p.name,course_id:p.courseId,node_id:p.nodeId||null,goal:p.goal,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select('user_id').single()),
+    tbRemoveBuddy: uid=>data(client.from('tb_buddy_profiles').delete().eq('user_id',uid)),
+    tbSendRequest: (uid,to)=>data(client.from('tb_buddy_requests').insert({sender_id:uid,recipient_id:to}).select('id').single()),
+    tbRespondRequest: (uid,id,status)=>data(client.from('tb_buddy_requests').update({status}).eq('id',id).eq('recipient_id',uid).eq('status','pending').select('id').single()),
+    tbCancelRequest: (uid,id)=>data(client.from('tb_buddy_requests').delete().eq('id',id).eq('sender_id',uid).eq('status','pending').select('id').single()),
+
     community: () => rpc('community_snapshot'),
     ask: q => rpc('ask_question', {p_node_id: q.nodeId, p_course_id: q.courseId, p_title: q.title, p_body: q.body}),
     reply: (questionId, body) => rpc('reply_question', {p_question_id: questionId, p_body: body}),

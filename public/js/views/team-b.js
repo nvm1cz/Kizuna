@@ -2,7 +2,8 @@
 import {courses,nodes,getCourse,getNode,nodesOf} from '../core/catalog.js';
 import {local,state,mastered,unlocked} from '../core/store.js';
 import {esc,link,options,courseOptions,topicOptions} from './helpers.js';
-import {readWorkspace,relatedNodes,workedExamples,matchingPeers} from '../core/team-b.js';
+import {readWorkspace,relatedNodes,workedExamples,matchingPeers,mergeMistakes} from '../core/team-b.js';
+import {resetTeamBRemote} from '../core/team-b-remote.js';
 
 const routes = [['roadmap','Lộ trình cá nhân'],['related','Kiến thức liên môn'],['examples','Ví dụ có hướng dẫn'],['mistakes','Nhật ký lỗi sai'],['buddies','Tìm bạn học']];
 const btn=(path,label)=>link(path,'btn btn-soft',esc(label));
@@ -17,19 +18,21 @@ const nodeOpts=(selected)=>options(nodes.map(n=>[n.id,nodeLabel(n)]),selected,'C
 const empty=txt=>'<p class="muted">'+esc(txt)+'</p>';
 const courseLabel=id=>getCourse(id)?.name||'Môn học';
 const work=()=>readWorkspace(state.user?.id);
+const remote=()=>resetTeamBRemote(state.user?.id);
+const reload='<button type="button" class="btn btn-ghost" data-action="tb-refresh">Tải lại</button>';
 const nodeLink=n=>link('node/'+n.id,'text-link',esc(n.title)+(unlocked(n.id)?'':' · Chưa mở khóa'));
 
 function roadmapPage(w){
   const p=w.plan, course=getCourse(p?.courseId), result=p?.result;
-  let out=box('Tạo lộ trình', '<p class="muted">Dùng tiến độ hiện tại và các chủ đề bạn tự chọn còn yếu. Kết quả chẩn đoán tự động chưa được tích hợp.</p><form data-form="tb-plan">'+
+  let out=box('Tạo lộ trình', '<p class="muted">Dùng tiến độ hiện tại, kết quả chẩn đoán đã lưu (nếu có) và kiến thức bạn tự chọn còn yếu.</p><form data-form="tb-plan">'+
     field('Môn học',select('course',courseOptions(p?.courseId),'required'))+
     field('Mục tiêu',select('goal',options([['foundation','Nắm nền tảng'],['exam','Ôn thi'],['practice','Vận dụng']],p?.goal||'foundation')))+
     field('Tổng thời gian có thể học (phút)',input('minutes',p?.minutes||60,'type="number" min="5" max="1440" required'))+
     field('Kiến thức còn yếu (chọn nhiều nếu cần)', '<select name="weak" multiple size="5">'+options(nodes.map(n=>[n.id,nodeLabel(n)]),null)+'</select><small class="muted">Giữ Ctrl hoặc Command để chọn nhiều. Chỉ tính các chủ đề của môn đã chọn.</small>')+
-    submit('Tạo lộ trình')+'</form>');
+    '<details class="tb-step"><summary>Nhập kết quả chẩn đoán (tùy chọn)</summary>'+field('JSON kết quả từ bài kiểm tra',area('diagnostic','','placeholder="{&quot;courseId&quot;:&quot;web&quot;,&quot;nodes&quot;:[{&quot;nodeId&quot;:&quot;web-html&quot;,&quot;score&quot;:0.4}]}"'))+'<small class="muted">Điểm từ 0 đến 1; Node có điểm dưới 0,7 được ưu tiên. Thành viên phụ trách bài kiểm tra có thể lưu cùng định dạng qua hàm recordDiagnosticResult.</small></details>'+submit('Tạo lộ trình')+'</form>');
   if(result&&course){
     const list=result.planned.map((item,i)=>{const n=getNode(item.id);return n?'<li><strong>'+esc(i+1)+'. '+nodeLink(n)+'</strong><p class="muted">'+esc(item.minutes)+' phút · '+esc(item.reason)+'</p></li>':''}).join('');
-    out+=box('Lộ trình '+course.name,'<p>'+esc(result.used)+' / '+esc(p.minutes)+' phút · '+esc(result.planned.length)+' chủ đề</p>'+
+    out+=box('Lộ trình '+course.name,'<p>'+esc(result.used)+' / '+esc(p.minutes)+' phút · '+esc(result.planned.length)+' chủ đề · '+esc(p.diagnosticCount||0)+' Node yếu từ chẩn đoán</p>'+
       (list?'<ol class="tb-list">'+list+'</ol>':empty('Không có chủ đề phù hợp với thời gian; thử tăng ngân sách hoặc kiểm tra tiến độ.'))+
       '<p class="muted">Chưa xếp: '+esc(result.deferred.length)+' · Không thể xếp do dữ liệu tiên quyết: '+esc(result.blocked.length)+'</p><p class="muted">Đây là đề xuất; quy tắc mở khóa Node vẫn được giữ nguyên. Tạo lại khi tiến độ thay đổi.</p>');
   }
@@ -52,32 +55,38 @@ function examplesPage(id){
 }
 
 function mistakesPage(w,id,entryId){
-  const entry=id==='edit'?w.mistakes.find(x=>x.id===entryId):null;
+  const r=remote(),entries=mergeMistakes(w.mistakes,r.mistakes);
+  const entry=id==='edit'?entries.find(x=>x.id===entryId):null;
   const pre=entry?.nodeId||(getNode(id)?id:'');
-  return box(entry?'Sửa lỗi sai':'Ghi lại lỗi sai','<p class="muted">Dữ liệu được lưu theo tài khoản trên trình duyệt này, chưa đồng bộ lên máy chủ.</p><form data-form="tb-mistake">'+
+  return box(entry?'Sửa lỗi sai':'Ghi lại lỗi sai','<p class="muted">'+esc(r.status==='ready'?'Đã kết nối lưu trữ riêng theo tài khoản.':r.status==='loading'?'Đang kiểm tra backend...':'Backend Team B chưa sẵn sàng. Lỗi mới lưu riêng trên trình duyệt; không mất khi tải lại.')+'</p>'+reload+(r.status==='ready'&&w.mistakes.length?'<button class="btn btn-soft" type="button" data-action="tb-sync-mistakes">Đồng bộ lỗi trên máy</button>':'')+'<form data-form="tb-mistake">'+
     '<input type="hidden" name="id" value="'+esc(entry?.id||'')+'">'+
     field('Chủ đề liên quan',select('node',nodeOpts(pre),'required'))+
     field('Lỗi đã mắc',area('error',entry?.error,'required maxlength="500"'))+
     field('Nguyên nhân',area('cause',entry?.cause,'required maxlength="500"'))+
     field('Cách khắc phục',area('fix',entry?.fix,'required maxlength="500"'))+
     submit('Lưu lỗi sai')+(entry?btn('team-b/mistakes','Hủy chỉnh sửa'):'')+'</form>')+
-    box('Lỗi sai của tôi',w.mistakes.length?w.mistakes.map(e=>'<article class="tb-entry"><strong>'+esc(e.error)+'</strong><p class="muted">'+esc(nodeLabel(getNode(e.nodeId)))+'</p><p>Nguyên nhân: '+esc(e.cause)+'</p><p>Cách sửa: '+esc(e.fix)+'</p>'+
+    box('Lỗi sai của tôi',entries.length?entries.map(e=>'<article class="tb-entry"><strong>'+esc(e.error)+'</strong><p class="muted">'+esc(nodeLabel(getNode(e.nodeId)))+' · '+(e.cloud?'Máy chủ':'Thiết bị')+'</p><p>Nguyên nhân: '+esc(e.cause)+'</p><p>Cách sửa: '+esc(e.fix)+'</p>'+
       '<div class="row">'+(getNode(e.nodeId)?btn('node/'+e.nodeId,'Ôn lại Node'):'')+btn('team-b/mistakes/edit/'+e.id,'Sửa')+
       '<button type="button" class="btn btn-ghost" data-action="tb-mistake-delete" data-id="'+esc(e.id)+'">Xóa</button></div></article>').join(''):empty('Chưa ghi lại lỗi sai nào.'));
 }
 
-function samplePeers(){
-  return courses.flatMap(c=>nodesOf(c.id).slice(0,2).map((n,i)=>({id:c.id+'-demo-'+i,courseId:c.id,nodeId:n.id,name:'Hồ sơ mẫu '+(i+1),goal:i?'Ôn thi và trao đổi bài tập':'Củng cố kiến thức nền'})));
-}
-
-function buddiesPage(w){
-  const b=w.buddy, matches=b?matchingPeers(samplePeers(),b.courseId,b.nodeId,b.goal):[];
-  return box('Tìm bạn học — bản mô phỏng','<p class="muted">Chỉ sử dụng hồ sơ minh họa. Chưa đăng nhu cầu công khai hoặc gửi yêu cầu tới người thật.</p><form data-form="tb-buddy">'+
+function buddiesPage(){
+  const r=remote(),b=r.profile;
+  if(r.status!=='ready')return box('Tìm bạn học',
+    '<p class="muted">'+esc(r.status==='loading'||r.status==='idle'?'Đang kiểm tra kết nối...':'Chưa thể kết nối dữ liệu thật. Cần quản trị viên kích hoạt SQL Team B. Không có yêu cầu nào được gửi.')+'</p>'+reload);
+  const matches=b?matchingPeers(r.peers,b.courseId,b.nodeId,b.goal):[];
+  const sent=p=>r.requests.some(q=>q.senderId===state.user?.id&&q.recipientId===p.id||q.recipientId===state.user?.id&&q.senderId===p.id);
+  const requests=r.requests.length?r.requests.map(q=>'<article class="tb-entry"><strong>'+esc(q.otherName)+'</strong><p>'+ (q.incoming?'Đã gửi đến bạn':'Bạn đã gửi')+' · '+esc({pending:'Chờ phản hồi',accepted:'Đã chấp nhận',declined:'Đã từ chối'}[q.status]||q.status)+'</p>'+
+    (q.status==='pending'?(q.incoming?'<div class="row"><button type="button" class="btn btn-primary" data-action="tb-respond" data-status="accepted" data-id="'+esc(q.id)+'">Chấp nhận</button><button type="button" class="btn btn-soft" data-action="tb-respond" data-status="declined" data-id="'+esc(q.id)+'">Từ chối</button></div>':'<button type="button" class="btn btn-ghost" data-action="tb-cancel" data-id="'+esc(q.id)+'">Hủy yêu cầu</button>'):'')+'</article>').join(''):empty('Chưa có yêu cầu kết nối.');
+  return box('Đăng nhu cầu tìm bạn học','<p class="muted">Khi đăng, biệt danh, môn, chủ đề và mục tiêu sẽ hiển thị cho người dùng đã đăng nhập. Không nhập email, số điện thoại hoặc dữ liệu riêng tư.</p><form data-form="tb-buddy">'+
+    field('Biệt danh công khai',input('nickname',b?.name||'','required maxlength="60"'))+
     field('Môn học',select('course',courseOptions(b?.courseId),'required data-topics="tb-buddy-node"'))+
-    field('Chủ đề',select('node',topicOptions(b?.courseId,b?.nodeId),'id="tb-buddy-node" '+(!b?.courseId?'disabled':'')))+
-    field('Mục tiêu',input('goal',b?.goal,'required maxlength="200" placeholder="Ví dụ: ôn thi"'))+submit('Lưu nhu cầu và tìm hồ sơ mẫu')+'</form>')+
-    (b?box('Hồ sơ phù hợp (dữ liệu mẫu)',matches.length?matches.map(p=>'<article class="tb-entry"><strong>'+esc(p.name)+'</strong><p>'+esc(nodeLabel(getNode(p.nodeId)))+'</p><p>'+esc(p.goal)+'</p>'+
-    '<button type="button" class="btn btn-soft" data-action="tb-request" data-id="'+esc(p.id)+'" '+(w.requests.includes(p.id)?'disabled':'')+'>'+ (w.requests.includes(p.id)?'Đã lưu yêu cầu thử':'Lưu yêu cầu kết nối thử')+'</button></article>').join(''):empty('Không có hồ sơ mẫu khớp chủ đề; thử chọn tất cả chủ đề.')):'');
+    field('Chủ đề (không bắt buộc)',select('node',topicOptions(b?.courseId,b?.nodeId),'id="tb-buddy-node" '+(!b?.courseId?'disabled':'')))+
+    field('Mục tiêu',input('goal',b?.goal,'required maxlength="200" placeholder="Ví dụ: ôn thi"'))+submit(b?'Cập nhật nhu cầu':'Đăng nhu cầu')+'</form>'+
+    (b?'<button type="button" class="btn btn-ghost" data-action="tb-unpublish">Gỡ hồ sơ</button>':'')+reload)+
+    (b?box('Bạn học phù hợp',matches.length?matches.map(p=>'<article class="tb-entry"><strong>'+esc(p.name)+'</strong><p>'+esc(p.nodeId?nodeLabel(getNode(p.nodeId)):courseLabel(p.courseId))+'</p><p>'+esc(p.goal)+'</p>'+
+      '<button type="button" class="btn btn-soft" data-action="tb-request" data-id="'+esc(p.id)+'" '+(sent(p)?'disabled':'')+'>'+ (sent(p)?'Đã có yêu cầu':'Gửi yêu cầu kết nối')+'</button></article>').join(''):empty('Chưa có bạn học khớp. Thử bỏ lọc chủ đề.')):'')+
+    box('Yêu cầu kết nối',requests);
 }
 
 export function teamBPage(){

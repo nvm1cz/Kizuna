@@ -4,6 +4,7 @@ import {loadAdmin} from './admin-flow.js';
 import {focusQuestion, showFocusedQuestion} from './community-flow.js';
 import {loadContribute} from './contribute-flow.js';
 import {render} from './render.js';
+import {refreshTeamB} from './team-b-flow.js';
 
 export function enterRoute() {
   if (state.phase !== 'in') return;
@@ -14,4 +15,5 @@ export function enterRoute() {
   }
   if (state.route === 'contribute') loadContribute();
   if (state.route === 'admin') loadAdmin();
+  if (state.route === 'team-b' && ['mistakes','buddies'].includes(state.segments[1])) refreshTeamB();
 }

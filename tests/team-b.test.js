@@ -29,3 +29,16 @@ test('peer matching filters course and topic',()=>{
   assert.equal(matchingPeers(list,'x','a','ôn thi').length,1);
   assert.equal(matchingPeers(list,'x','z','ôn thi').length,0);
 });
+
+import {diagnosticWeakNodes, recordDiagnosticResult, readDiagnostic, mergeMistakes} from '../public/js/core/team-b.js';
+test('diagnostic accepts valid node results and isolates account and course',()=>{
+  const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};
+  const result={courseId:'x',nodes:[{nodeId:'a',score:0.4},{nodeId:'b',score:0.7}]};
+  recordDiagnosticResult('alice',result,nodes,storage);
+  assert.deepEqual(diagnosticWeakNodes(readDiagnostic('alice','x',storage),'x',nodes),['a']);
+  assert.equal(readDiagnostic('bob','x',storage),null);
+  assert.throws(()=>recordDiagnosticResult('alice',{courseId:'x',nodes:[{nodeId:'c',score:0.2}]},nodes,storage));
+});
+test('server record wins over a duplicate local cached mistake',()=>{
+  assert.equal(mergeMistakes([{id:'1',error:'local'}],[{id:'1',error:'server'}])[0].error,'server');
+});
