@@ -123,6 +123,19 @@ export function createBackend(client, home) {
     me: () => rpc('get_me'),
     content: () => rpc('load_content'),
     saveProfile: p => rpc('save_profile', {p_display_name: p.name, p_major_id: p.major, p_study_year: p.year}),
+    preLearningQuestions: courseId => rpc('pre_learning_questions', {p_course_id: courseId}),
+    submitPreLearning: (courseId, attemptKey, answers) => rpc('pre_learning_submit', {
+      p_course_id: courseId, p_attempt_key: attemptKey, p_answers: answers
+    }),
+    preLearningHistory: () => rpc('pre_learning_history'),
+    adminPreLearningQuestions: courseId => rpc('admin_pre_learning_questions', {p_course_id: courseId}),
+    savePreLearningQuestion: (question, draft) => rpc('admin_save_pre_learning_question', {
+      p_question_id: draft.key || null, p_course_id: draft.courseId, p_node_id: question.nodeId,
+      p_prompt: question.prompt, p_options: question.options, p_correct_index: question.correctIndex
+    }),
+    deletePreLearningQuestion: (courseId, questionId) => rpc('admin_delete_pre_learning_question', {
+      p_course_id: courseId, p_question_id: questionId
+    }),
     notifications: () => rpc('my_notifications'),
     readNotifications: (ids = null) => rpc('read_notifications', {p_ids: ids}),
 

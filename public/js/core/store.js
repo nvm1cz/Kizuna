@@ -41,9 +41,16 @@ export function setCollapsed(collapsed) {
   state.board.collapsed = collapsed;
   try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed)); } catch { /* chế độ riêng tư */ }
 }
-const emptyAdmin = () => ({pending: null, reports: null, users: null, rejecting: null, draft: null});
+const emptyAdmin = () => ({
+  pending: null, reports: null, users: null, rejecting: null, draft: null,
+  preLearningCourseId: null, preLearningQuestions: null, preLearningStatus: 'idle', preLearningError: ''
+});
 const emptyNotices = () => ({unread: 0, items: []});
 const emptyCommunity = () => ({questions: [], replies: [], nodeCounts: {}, myEmpathy: []});
+const emptyPreLearning = () => ({
+  mode: 'select', courseId: '', questions: [], answers: {}, index: 0, attemptKey: null,
+  result: null, error: '', history: [], historyStatus: 'idle', historyError: ''
+});
 
 export const state = {
   // 'boot' | 'setup' | 'out' | 'recovery' | 'loading' | 'failed' | 'onboarding' | 'in'
@@ -60,6 +67,7 @@ export const state = {
   modal: null, expanded: new Set(), flashIndex: {}, examTerm: 'mid', openAnswers: new Set(), qaExpanded: false,
   courseScope: 'year', focusQuestion: null,
   contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
+  preLearning: emptyPreLearning(),
   qa: emptyCommunity(), qaError: false, busy: false
 };
 
@@ -77,7 +85,8 @@ export function resetView() {
     analyticsPeriod: 'day',
     modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
-    me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices()
+    me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
+    preLearning: emptyPreLearning()
   });
 }
 

@@ -3,6 +3,7 @@ import {state} from '../core/store.js';
 import {loadAdmin} from './admin-flow.js';
 import {focusQuestion, showFocusedQuestion} from './community-flow.js';
 import {loadContribute} from './contribute-flow.js';
+import {loadPreLearningHistory} from './pre-learning-flow.js';
 import {render} from './render.js';
 import {refreshTeamB} from './team-b-flow.js';
 
@@ -14,6 +15,7 @@ export function enterRoute() {
     showFocusedQuestion();
   }
   if (state.route === 'contribute') loadContribute();
+  if (state.route === 'pre-learning') loadPreLearningHistory();
   if (state.route === 'admin') loadAdmin();
   if (state.route === 'team-b' && ['mistakes','buddies'].includes(state.segments[1])) refreshTeamB();
 }

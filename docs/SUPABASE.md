@@ -15,10 +15,13 @@ Mở **SQL Editor → New query**, chạy **lần lượt từng file**:
 | 2 | [02_hustree.sql](../supabase/02_hustree.sql) | Chạy lại vẫn an toàn |
 | 3 | [03_seed.sql](../supabase/03_seed.sql) | **Chỉ chạy một lần**: 10 trường/khoa, 68 ngành, 4 môn mẫu |
 | Tùy chọn | [04_demo.sql](../supabase/04_demo.sql) | Dữ liệu mẫu để xem thử; xóa bằng [05_demo_cleanup.sql](../supabase/05_demo_cleanup.sql) |
+| Tùy chọn | [07_pre_learning_diagnostic.sql](../supabase/07_pre_learning_diagnostic.sql) | Chạy sau `02_hustree.sql`; tạo kho câu hỏi và lịch sử riêng tư cho chức năng kiểm tra kiến thức nền |
 
 Nếu Supabase cảnh báo về `drop policy`, `drop trigger` hay `drop`..., chọn chạy tiếp: các lệnh này chỉ thay policy và trigger của Hustree, không xóa dữ liệu.
 
-Kiểm tra: **Table Editor** có 19 bảng, `majors` 68 dòng; **Storage** có bucket `contributions` ở chế độ private.
+Kiểm tra: **Table Editor** có 19 bảng lõi; migration 07 thêm 2 bảng, migration 06 (nếu áp dụng) thêm 3 bảng khác. `majors` có 68 dòng; **Storage** có bucket `contributions` ở chế độ private.
+
+Sau khi chạy migration 07, quản trị viên vào **Quản trị → Nội dung → môn học → Kiểm tra kiến thức nền** để biên soạn câu hỏi, gắn đúng Node và chọn đáp án đúng. Chức năng không tự chuyển câu tự luận trong Flash-check/Ôn thi thành câu trắc nghiệm.
 
 ## 3. Tạo admin đầu tiên
 

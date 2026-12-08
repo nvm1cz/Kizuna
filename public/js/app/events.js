@@ -13,6 +13,7 @@ import {showPicked} from './dropzone-flow.js';
 import {focusActions, focusStorageChanged, submitFocusSession, syncFocusTimer} from './focus-flow.js';
 import {drawEdges, highlight} from './map-edges.js';
 import {openNotice, readAll} from './notice-flow.js';
+import {preLearningActions} from './pre-learning-flow.js';
 import {setPeriod, toggleRanking} from './ranking-flow.js';
 import {closeModal, notify, openModal, render} from './render.js';
 import {enterRoute} from './route-flow.js';
@@ -108,6 +109,7 @@ const actions = {
   },
   ...adminActions,
   ...focusActions,
+  ...preLearningActions,
   ...teamBActions
 };
 

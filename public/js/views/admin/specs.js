@@ -1,5 +1,7 @@
 /** Mô tả biểu mẫu của từng loại nội dung. editor.js dựa vào đây để dựng và đọc biểu mẫu. */
 import {exams, getCourse, getNode, guides, lecturers, majors, nodesOf, stages} from '../../core/catalog.js';
+import {validPreLearningQuestion} from '../../core/pre-learning.js';
+import {state} from '../../core/store.js';
 import {YEARS} from '../helpers.js';
 
 const text = (key, label, extra = {}) => ({key, label, type: 'text', max: 200, ...extra});
@@ -79,5 +81,37 @@ export const SPECS = {
       {key: 'practice', label: 'Đề tự luyện', type: 'group', item: [text('title', 'Tên đề'), text('time', 'Thời gian', {max: 40}), list('questions', 'Câu hỏi', 'Thêm câu', [area('q', 'Câu hỏi', {required: true}), area('a', 'Đáp án', {required: true}), pick('node', 'Node liên quan', nodeChoices(courseId), {blank: 'Không gắn Node'})])]}
     ],
     save: (data, {key, courseId}) => ['saveItem', 'exam', courseId, key, data]
+  },
+  preLearningQuestion: {
+    title: isNew => isNew ? 'Thêm câu hỏi kiểm tra kiến thức nền' : 'Sửa câu hỏi kiểm tra kiến thức nền',
+    load: (key, courseId) => {
+      const question = stateQuestion(key);
+      return question
+        ? {...structuredClone(question), optionA: question.options[0], optionB: question.options[1], optionC: question.options[2], optionD: question.options[3]}
+        : {courseId, nodeId: '', prompt: '', optionA: '', optionB: '', optionC: '', optionD: '', correctIndex: 0};
+    },
+    fields: courseId => [
+      area('prompt', 'Câu hỏi', {required: true, max: 1000}),
+      pick('nodeId', 'Node kiến thức', nodeChoices(courseId), {required: true}),
+      text('optionA', 'Phương án A', {required: true, max: 500}),
+      text('optionB', 'Phương án B', {required: true, max: 500}),
+      text('optionC', 'Phương án C', {required: true, max: 500}),
+      text('optionD', 'Phương án D', {required: true, max: 500}),
+      pick('correctIndex', 'Đáp án đúng', () => [[0, 'A'], [1, 'B'], [2, 'C'], [3, 'D']], {number: true})
+    ],
+    check: data => {
+      const question = {id: 'draft', ...data, options: [data.optionA, data.optionB, data.optionC, data.optionD]};
+      const courseId = state.segments[2];
+      if (!validPreLearningQuestion(question, courseId, nodesOf(courseId))) {
+        throw Error('Hãy nhập câu hỏi, đủ bốn phương án, đáp án đúng và Node thuộc môn này.');
+      }
+    },
+    save: (data, draft) => ['savePreLearningQuestion', {
+      ...data, options: [data.optionA, data.optionB, data.optionC, data.optionD]
+    }, draft]
   }
 };
+
+function stateQuestion(key) {
+  return state.admin.preLearningQuestions?.find(question => question.id === key);
+}

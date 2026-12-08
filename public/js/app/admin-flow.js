@@ -14,6 +14,28 @@ const LOADERS = {review: ['pending', 'pending'], reports: ['reports', 'reports']
 
 export async function loadAdmin() {
   if (!isAdmin()) return;
+  if (adminTab() === 'content' && state.segments[2]) {
+    const uid = state.user?.id, courseId = state.segments[2];
+    state.admin.preLearningCourseId = courseId;
+    state.admin.preLearningStatus = 'loading';
+    state.admin.preLearningError = '';
+    if (!state.admin.draft) render();
+    try {
+      const questions = await runtime.backend.adminPreLearningQuestions(courseId);
+      if (state.user?.id !== uid || state.segments[2] !== courseId) return;
+      if (!Array.isArray(questions)) throw Error('Danh sách câu hỏi không đúng định dạng.');
+      state.admin.preLearningQuestions = questions;
+      state.admin.preLearningStatus = 'ready';
+    } catch (e) {
+      if (state.user?.id !== uid || state.segments[2] !== courseId) return;
+      state.admin.preLearningQuestions = [];
+      state.admin.preLearningStatus = 'error';
+      state.admin.preLearningError = e.message || 'Không tải được câu hỏi kiểm tra.';
+      notify(state.admin.preLearningError, true);
+    }
+    if (state.route === 'admin' && !state.admin.draft) render();
+    return;
+  }
   const loader = LOADERS[adminTab()], uid = state.user?.id;
   if (!loader) return;
   try {
@@ -101,6 +123,15 @@ export const adminActions = {
       render();
     }, 'Đã xóa.');
   },
+  'pre-learning-question-delete': el => {
+    const {id, course} = el.dataset;
+    if (!window.confirm('Xóa câu hỏi kiểm tra kiến thức nền này? Không thể khôi phục.')) return;
+    return run(async () => {
+      await runtime.backend.deletePreLearningQuestion(course, id);
+      await loadAdmin();
+    }, 'Đã xóa câu hỏi.');
+  },
+  'refresh-pre-learning-questions': () => loadAdmin(),
   'hide': el => {
     if (!window.confirm('Ẩn nội dung này với mọi người dùng?')) return;
     return run(async () => {
@@ -133,8 +164,9 @@ export const adminSubmits = {
     }
     const [method, ...args] = spec.save(draft.data, draft);
     const id = await runtime.backend[method](...args);
-    await refreshContent();
     state.admin.draft = null;
+    if (draft.kind === 'preLearningQuestion') await loadAdmin();
+    else await refreshContent();
     if (draft.kind === 'course' && draft.isNew) location.hash = `#/admin/content/${id}`;
     render(false);
     notify('Đã lưu.');
