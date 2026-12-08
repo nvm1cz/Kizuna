@@ -7,7 +7,7 @@ import {ico} from './icons.js';
 import {modal} from './modal.js';
 import {layoutClass, onRankingTab, rankingAside} from './ranking.js';
 
-const NAV = [['home', 'compass', 'Môn học'], ['pre-learning', 'help', 'Kiểm tra nền'], ['community', 'message', 'Hỏi đáp'], ['contribute', 'gift', 'Đóng góp'], ['team-b', 'book', 'Công cụ học']];
+const NAV = [['home', 'compass', 'Môn học'], ['pre-learning', 'help', 'Kiểm tra nền'], ['learning', 'book', 'Học cá nhân'], ['community', 'message', 'Hỏi đáp'], ['contribute', 'gift', 'Đóng góp'], ['team-b', 'book', 'Công cụ học']];
 const activeNav = () => ['home', 'courses', 'my', 'course', 'node'].includes(state.route) ? 'home' : state.route;
 
 const NOTICE_ICON = {reply: 'message', question: 'help', contribution: 'gift', review: 'check', report: 'flag'};
@@ -28,13 +28,14 @@ function accountMenu() {
 }
 
 export function shell(body) {
-  const nav = isAdmin() ? [...NAV, ['admin', 'settings', 'Quản trị']] : NAV;
+  const nav = state.offlineOnly ? [['learning/offline', 'book', 'Học offline']]
+    : isAdmin() ? [...NAV, ['admin', 'settings', 'Quản trị']] : NAV;
   const items = nav.map(([route, icon, label]) =>
-    link(route, 'nav-link', `${ico(icon, 20)}<span>${label}</span>`, activeNav() === route ? 'aria-current="page"' : '')).join('');
+    link(route, 'nav-link', `${ico(icon, 20)}<span>${label}</span>`, activeNav() === route.split('/')[0] ? 'aria-current="page"' : '')).join('');
   return `<a class="skip-link" href="#main-content" data-action="skip">Tới nội dung</a>
   <header class="topbar"><div class="topbar-inner">
     ${link('home', 'brand', brand, 'aria-label="Hustree, về trang môn học"')}
     <nav class="nav" aria-label="Điều hướng chính">${items}</nav><div class="topbar-tools">${bell()}${accountMenu()}</div>
   </div></header>
-  <div class="${layoutClass()}"><main class="content" id="main-content" tabindex="-1">${body}</main>${onRankingTab() ? '' : rankingAside()}</div>${modal()}`;
+  <div class="${state.offlineOnly ? 'layout is-single' : layoutClass()}"><main class="content" id="main-content" tabindex="-1">${body}</main>${state.offlineOnly || onRankingTab() ? '' : rankingAside()}</div>${modal()}`;
 }

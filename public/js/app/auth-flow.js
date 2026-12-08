@@ -5,6 +5,7 @@ import {authMessage} from '../services/backend.js';
 import {loadCommunity} from './community-flow.js';
 import {loadNotices} from './notice-flow.js';
 import {loadRanking} from './ranking-flow.js';
+import {hasOfflineAccountContent} from './offline-flow.js';
 import {notify, render} from './render.js';
 import {enterRoute} from './route-flow.js';
 import {runtime} from './runtime.js';
@@ -27,6 +28,25 @@ export async function enter(user) {
     state.me = me;
   } catch (e) {
     if (state.user?.id !== user.id) return;
+    let hasOfflineContent = false;
+    try { hasOfflineContent = await hasOfflineAccountContent(user.id); }
+    catch (storageError) {
+      Object.assign(state, {phase: 'failed', failure: `${e.message} ${storageError.message}`});
+      return render();
+    }
+    if (state.user?.id !== user.id) return;
+    if (hasOfflineContent) {
+      setCatalog();
+      state.me = {role: 'user', displayName: user.email || 'Sinh viên', majorId: null, studyYear: null, points: 0};
+      state.offlineOnly = true;
+      state.offline.connection = globalThis.navigator?.onLine === false ? 'offline' : 'error';
+      state.phase = 'in';
+      if (!location.hash.startsWith('#/learning/offline')) location.hash = '#/learning/offline';
+      render(false);
+      enterRoute();
+      notify('Không kết nối được máy chủ. Chỉ mở nội dung đã tải cho tài khoản này.', true);
+      return;
+    }
     Object.assign(state, {phase: 'failed', failure: e.message});
     return render();
   }
@@ -36,6 +56,8 @@ export async function enter(user) {
     stale = true;
   }
   if (state.user?.id !== user.id) return; // đã đăng xuất trong lúc chờ
+  state.offlineOnly = false;
+  state.offline.connection = 'online';
   if (stale && !local.synced) {
     Object.assign(state, {phase: 'failed', failure: 'Chưa tải được tiến độ học. Hãy kiểm tra mạng rồi thử lại.'});
     return render();

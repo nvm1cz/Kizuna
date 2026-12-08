@@ -120,6 +120,19 @@ export function createBackend(client, home) {
       p_course_id: courseId, p_task_date: date, p_node_id: nodeId, p_completed: done
     }),
 
+    personalNotes: () => rpc('personal_notes'),
+    savePersonalNote: (note, noteId = null) => rpc('personal_note_save', {
+      p_note_id: noteId, p_title: note.title, p_content: note.content,
+      p_course_id: note.courseId, p_node_id: note.nodeId || null
+    }),
+    deletePersonalNote: noteId => rpc('personal_note_delete', {p_note_id: noteId}),
+    spacedReviewSnapshot: () => rpc('spaced_repetition_snapshot'),
+    addSpacedReviewNode: nodeId => rpc('spaced_repetition_add', {p_node_id: nodeId}),
+    rateSpacedReviewNode: (nodeId, rating, expectedIntervalSeconds) => rpc('spaced_repetition_rate', {
+      p_node_id: nodeId, p_rating: rating, p_expected_interval_seconds: expectedIntervalSeconds
+    }),
+    deleteSpacedReviewNode: nodeId => rpc('spaced_repetition_delete', {p_node_id: nodeId}),
+
     community: () => rpc('community_snapshot'),
     ask: q => rpc('ask_question', {p_node_id: q.nodeId, p_course_id: q.courseId, p_title: q.title, p_body: q.body}),
     reply: (questionId, body) => rpc('reply_question', {p_question_id: questionId, p_body: body}),

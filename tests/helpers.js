@@ -6,9 +6,12 @@ export const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
 export const student = {role: 'user', displayName: 'An', majorId: 'IT1', studyYear: 4, points: 0};
 
-export function fakeBackend({signedIn = null, remote = {}, questions = [], preLearning = {}, today = {}, me = student, notices = {unread: 0, items: []}, pending = [], content = seedContent()} = {}) {
+export function fakeBackend({signedIn = null, remote = {}, questions = [], preLearning = {}, today = {}, initialNotes = [], initialReview = {items: [], history: []}, me = student, notices = {unread: 0, items: []}, pending = [], content = seedContent()} = {}) {
   const calls = [];
   const todayStatusRows = structuredClone(today.statuses || []);
+  const personalNoteRows = structuredClone(initialNotes);
+  const spacedItems = structuredClone(initialReview.items || []);
+  const spacedHistory = structuredClone(initialReview.history || []);
   let handler = () => {};
   const log = (name, result) => async (...args) => { calls.push([name, ...args]); return typeof result === 'function' ? result(...args) : result; };
   const backend = {
@@ -50,6 +53,60 @@ export function fakeBackend({signedIn = null, remote = {}, questions = [], preLe
       if (current) current.done = done;
       else todayStatusRows.push({nodeId, done});
     },
+    async personalNotes() {
+      calls.push(['personalNotes']);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      return structuredClone(personalNoteRows);
+    },
+    async savePersonalNote(draft, noteId) {
+      calls.push(['savePersonalNote', draft, noteId]);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      const now = new Date().toISOString();
+      const current = personalNoteRows.find(note => note.id === noteId);
+      if (current) Object.assign(current, draft, {updatedAt: now});
+      else personalNoteRows.unshift({...draft, id: 'note-' + (personalNoteRows.length + 1), createdAt: now, updatedAt: now});
+      return structuredClone(current || personalNoteRows[0]);
+    },
+    async deletePersonalNote(noteId) {
+      calls.push(['deletePersonalNote', noteId]);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      const index = personalNoteRows.findIndex(note => note.id === noteId);
+      if (index >= 0) personalNoteRows.splice(index, 1);
+    },
+    async spacedReviewSnapshot() {
+      calls.push(['spacedReviewSnapshot']);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      return {items: structuredClone(spacedItems), history: structuredClone(spacedHistory)};
+    },
+    async addSpacedReviewNode(nodeId) {
+      calls.push(['addSpacedReviewNode', nodeId]);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      if (spacedItems.some(item => item.nodeId === nodeId)) return {added: false};
+      const item = {nodeId, intervalDays: 0, repetitionCount: 0, nextReviewAt: new Date().toISOString(), lastReviewedAt: null, lastRating: null};
+      spacedItems.push(item);
+      return {added: true, item: structuredClone(item)};
+    },
+    async rateSpacedReviewNode(nodeId, rating, expectedIntervalDays) {
+      calls.push(['rateSpacedReviewNode', nodeId, rating, expectedIntervalDays]);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      const item = spacedItems.find(row => row.nodeId === nodeId);
+      if (!item) throw Error('Không tìm thấy Node ôn tập.');
+      const reviewedAt = new Date().toISOString();
+      const nextReviewAt = new Date(Date.parse(reviewedAt) + expectedIntervalDays * 86400000).toISOString();
+      item.intervalDays = expectedIntervalDays;
+      item.repetitionCount = rating === 'again' ? 0 : item.repetitionCount + 1;
+      item.nextReviewAt = nextReviewAt;
+      item.lastReviewedAt = reviewedAt;
+      item.lastRating = rating;
+      spacedHistory.unshift({nodeId, rating, intervalDays: expectedIntervalDays, reviewedAt, nextReviewAt});
+      return structuredClone(item);
+    },
+    async removeSpacedReviewNode(nodeId) {
+      calls.push(['removeSpacedReviewNode', nodeId]);
+      if (backend.offline) throw Error('Chưa kết nối được máy chủ.');
+      const index = spacedItems.findIndex(item => item.nodeId === nodeId);
+      if (index >= 0) spacedItems.splice(index, 1);
+    },
     upload: log('upload', (uid, file) => `${uid}/${file.name}`), fileUrl: log('fileUrl', path => 'https://kho/' + path),
     submitContribution: log('submitContribution'), myContributions: async () => [], leaderboard: async () => [{rank: 1, name: 'Bình <b>', count: 3, points: 30, mine: false}],
     pending: async () => structuredClone(pending), reports: async () => [], users: async () => [],
@@ -73,9 +130,9 @@ export function fakeBrowser(hash, {elements = {}, stored = {}} = {}) {
   return {handlers, store, app};
 }
 
-export async function boot(hash, {user: signedIn = null, options, remote, questions, preLearning, today, me, notices, pending, ...env} = {}) {
+export async function boot(hash, {user: signedIn = null, options, remote, questions, preLearning, today, initialNotes, initialReview, me, notices, pending, content, ...env} = {}) {
   const {handlers, store, app} = fakeBrowser(hash, env);
-  const backend = fakeBackend({signedIn, remote, questions, preLearning, today, me, notices, pending});
+  const backend = fakeBackend({signedIn, remote, questions, preLearning, today, initialNotes, initialReview, me, notices, pending, content});
   const {start} = await import('../public/js/app/app.js');
   start(backend, options);
   await settle();

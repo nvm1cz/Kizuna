@@ -52,6 +52,13 @@ const emptyPreLearning = () => ({
   result: null, error: '', history: [], historyStatus: 'idle', historyError: ''
 });
 const emptyTodayLearning = () => ({owner: null, date: '', status: 'idle', completion: {}, savingNodes: [], error: ''});
+const emptyPersonalNotes = () => ({owner: null, items: [], status: 'idle', error: '', query: '', courseId: 'all', nodeId: 'all', selectedId: '', editingId: null});
+const emptySpacedReview = () => ({owner: null, items: [], history: [], status: 'idle', error: '', courseId: 'all'});
+const emptyOffline = () => ({
+  owner: null, items: [], availableNotes: [], detail: null, status: 'idle', error: '',
+  query: '', courseId: 'all', kind: 'all', connection: globalThis.navigator?.onLine === false ? 'offline' : 'unknown',
+  serviceWorker: 'idle', syncing: false, lastChecked: ''
+});
 
 export const state = {
   // 'boot' | 'setup' | 'out' | 'recovery' | 'loading' | 'failed' | 'onboarding' | 'in'
@@ -70,6 +77,7 @@ export const state = {
   contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
   preLearning: emptyPreLearning(),
   todayLearning: emptyTodayLearning(),
+  personalNotes: emptyPersonalNotes(), spacedReview: emptySpacedReview(), offline: emptyOffline(), offlineOnly: false,
   qa: emptyCommunity(), qaError: false, busy: false
 };
 
@@ -88,7 +96,8 @@ export function resetView() {
     modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
     me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
-    preLearning: emptyPreLearning(), todayLearning: emptyTodayLearning()
+    preLearning: emptyPreLearning(), todayLearning: emptyTodayLearning(),
+    personalNotes: emptyPersonalNotes(), spacedReview: emptySpacedReview(), offline: emptyOffline(), offlineOnly: false
   });
 }
 

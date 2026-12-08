@@ -12,6 +12,7 @@ import {teamBPage} from '../views/team-b.js';
 import {nodePage} from '../views/node.js';
 import {onboardingPage, profilePage} from '../views/profile.js';
 import {preLearningPage} from '../views/pre-learning.js';
+import {personalLearningPage} from '../views/personal-learning.js';
 import {shell} from '../views/shell.js';
 import {failedPage, notFound, setupPage, splash} from '../views/system.js';
 import {drawEdges} from './map-edges.js';
@@ -26,7 +27,7 @@ function currentPage() {
   if (route === 'node' && getNode(id)) return nodePage(id);
   if (route === 'admin' && isAdmin()) return adminPage();
   if (route === 'team-b') return teamBPage();
-  return (new Map([['community', communityPage], ['contribute', contributePage], ['profile', profilePage], ['help', helpPage], ['pre-learning', preLearningPage]]).get(route) || notFound)();
+  return (new Map([['community', communityPage], ['contribute', contributePage], ['profile', profilePage], ['help', helpPage], ['pre-learning', preLearningPage], ['learning', personalLearningPage]]).get(route) || notFound)();
 }
 
 export function render(keepScroll = true) {

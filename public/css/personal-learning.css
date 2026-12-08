@@ -1,0 +1,83 @@
+.pl-workspace {gap:16px}
+.pl-workspace > header p {max-width:68ch}
+.pl-tabs {flex-wrap:wrap}
+.pl-page-head {display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.pl-page-head p {max-width:65ch}
+.pl-note-filters,.pl-offline-filters,.pl-note-fields {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+.pl-note-filters select,.pl-offline-filters select,.pl-note-fields select {
+  min-width:0;
+  min-height:44px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:var(--r-s);
+  background:var(--panel);
+  color:var(--ink);
+}
+.pl-count {margin:14px 0;color:var(--muted)}
+.pl-note-layout {display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr);gap:16px}
+.pl-note-list,.pl-offline-list,.sr-list {margin:0;padding:0;list-style:none}
+.pl-note-list {border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden}
+.pl-note-list li+li,.pl-offline-list li+li,.sr-list li+li {border-top:1px solid var(--line)}
+.pl-note-pick {display:grid;gap:5px;width:100%;padding:13px;text-align:left;background:var(--panel);color:var(--ink);cursor:pointer}
+.pl-note-pick span,.pl-note-pick small {color:var(--muted);overflow-wrap:anywhere}
+.pl-note-pick.is-selected {background:var(--brand-soft);color:var(--brand-deep)}
+.pl-note-detail,.pl-note-editor,.sr-session,.sr-add,.sr-schedules,.sr-history,.pl-offline-candidates,.pl-offline-detail {
+  padding:16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel)
+}
+.pl-note-detail pre,.pl-offline-detail pre {margin:16px 0;padding:14px;border-radius:var(--r-s);background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.pl-note-form {display:grid;gap:12px}
+.pl-note-form label,.pl-note-fields label {display:grid;gap:6px;color:var(--ink);font-weight:600}
+.pl-note-form input,.pl-note-form textarea {
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);
+  background:var(--panel);color:var(--ink);font:inherit
+}
+.pl-note-fields {grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.pl-note-view {min-width:0}
+.pl-empty,.pl-status,.pl-error {margin:12px 0;padding:14px;border-radius:var(--r-s);background:var(--bg)}
+.pl-status {color:var(--brand-deep)}
+.pl-error {background:var(--warn-soft);color:var(--ink)}
+.pl-error p {margin:0 0 8px}
+.pl-note-editor {margin:16px 0}
+.pl-spaced > section {margin-top:20px}
+.pl-spaced h3,.pl-offline h3 {margin-bottom:10px}
+.sr-add form {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.sr-card {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel)}
+.sr-card-main {min-width:240px;flex:1}
+.sr-card h3 {margin:0 0 5px}
+.sr-card p {margin:4px 0}
+.sr-card small {color:var(--muted)}
+.sr-session {margin:18px 0}
+.sr-session article {margin:16px 0}
+.sr-flash {margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r-s)}
+.sr-flash summary {cursor:pointer;font-weight:600}
+.sr-ratings {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.pl-pitfall {padding:12px;border-radius:var(--r-s);background:var(--warn-soft)}
+.pl-pitfall p {margin:5px 0 0}
+.pl-table-wrap {overflow:auto}
+.pl-table {width:100%;border-collapse:collapse}
+.pl-table th,.pl-table td {padding:10px;text-align:left;border-bottom:1px solid var(--line)}
+.pl-table th {color:var(--muted);font-size:.9rem}
+.pl-offline-filters {grid-template-columns:minmax(0,1fr) 220px 180px}
+.pl-offline > section {margin-top:20px}
+.pl-offline-list li,.pl-offline-candidates li {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0
+}
+.pl-offline-list small,.pl-offline-candidates small {display:block;margin-top:4px;color:var(--muted)}
+.pl-offline-candidates details {padding:12px 0;border-top:1px solid var(--line)}
+.pl-offline-candidates summary {cursor:pointer;font-weight:700}
+.pl-offline-candidates ul {margin:8px 0 0;padding:0;list-style:none}
+.pl-offline-candidates li+li {border-top:1px solid var(--line)}
+.pl-offline-detail header {margin-bottom:16px}
+.pl-offline-detail code {overflow-wrap:anywhere}
+
+@container page (max-width:700px) {
+  .pl-note-layout {grid-template-columns:1fr}
+  .pl-note-filters,.pl-offline-filters,.pl-note-fields {grid-template-columns:1fr}
+  .sr-add form {grid-template-columns:1fr}
+  .sr-card {align-items:flex-start}
+}

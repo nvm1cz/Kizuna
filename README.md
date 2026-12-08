@@ -13,6 +13,7 @@ Hustree (HUST + tree) là cây kiến thức cho **sinh viên Đại học Bách
 - **Hỏi đáp ẩn danh:** theo từng Node, có phản hồi và lượt đồng cảm.
 - **Đóng góp:** gửi liên kết hoặc PDF/ảnh; được duyệt thì lên Node kèm tên người gửi. Mỗi tài liệu 10 điểm, có danh hiệu (Hạt giống, Mầm, Chồi, Cây, Cổ thụ) và bảng xếp hạng.
 - **Thông báo:** người dùng nhận khi có phản hồi hoặc tài liệu được duyệt; quản trị viên nhận khi có câu hỏi, tài liệu hoặc báo cáo mới.
+- **Học cá nhân:** ghi chú riêng tư, lịch ôn Node theo khoảng cách lặp lại, và thư viện nội dung được chọn để học offline trên thiết bị.
 - **Quản trị:** duyệt tài liệu, thêm và sửa môn, Node, giảng viên, bài tập lớn, đề thi; xử lý báo cáo; cấp quyền.
 
 Hai vai trò: **user** và **admin**. Quyền được kiểm tra trong database, không chỉ ở giao diện.
@@ -44,13 +45,14 @@ npm run check
 ```text
 public/                 toàn bộ web, Vercel chỉ phục vụ thư mục này
   index.html
+  service-worker.js     cache vỏ ứng dụng và tài nguyên tĩnh cho chế độ offline
   css/                  giao diện, mỗi file một phần; responsive.css luôn nạp cuối
   js/
     main.js             điểm khởi động
     config.js           Project URL và khóa công khai của Supabase
     views/              HTML từng trang; course/ là trang môn, admin/ là trang quản trị
-    app/                router, sự kiện, các luồng: đăng nhập, học, hỏi đáp, đóng góp, thông báo, quản trị
-    core/               trạng thái, nội dung đã tải, quy tắc khóa Node, danh hiệu
+    app/                router, sự kiện và các luồng giao diện/nghiệp vụ
+    core/               trạng thái, quy tắc học, ghi chú, ôn lặp lại và kho offline
     services/           gọi Supabase và đồng bộ
 supabase/
   01_schema.sql         tiến độ, hỏi đáp

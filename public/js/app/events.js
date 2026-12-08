@@ -13,11 +13,14 @@ import {showPicked} from './dropzone-flow.js';
 import {focusActions, focusStorageChanged, submitFocusSession, syncFocusTimer} from './focus-flow.js';
 import {drawEdges, highlight} from './map-edges.js';
 import {openNotice, readAll} from './notice-flow.js';
+import {personalNotesActions, personalNotesSubmits, updatePersonalNoteFilter} from './personal-notes-flow.js';
 import {preLearningActions} from './pre-learning-flow.js';
 import {setPeriod, toggleRanking} from './ranking-flow.js';
 import {closeModal, notify, openModal, render} from './render.js';
 import {enterRoute} from './route-flow.js';
 import {runtime} from './runtime.js';
+import {offlineActions, updateOfflineFilter} from './offline-flow.js';
+import {spacedRepetitionActions, spacedRepetitionSubmits, updateSpacedCourse} from './spaced-repetition-flow.js';
 import {teamBActions, teamBSubmits} from './team-b-flow.js';
 import {explainLock, setStatus} from './study-flow.js';
 
@@ -110,6 +113,9 @@ const actions = {
   ...adminActions,
   ...focusActions,
   ...preLearningActions,
+  ...personalNotesActions,
+  ...spacedRepetitionActions,
+  ...offlineActions,
   ...teamBActions
 };
 
@@ -129,7 +135,8 @@ const submits = {
     render();
     notify('Đã lưu phiên học vào thống kê.');
   },
-  ...communitySubmits, ...contributeSubmits, ...adminSubmits, ...teamBSubmits
+  ...communitySubmits, ...contributeSubmits, ...adminSubmits,
+  ...personalNotesSubmits, ...spacedRepetitionSubmits, ...teamBSubmits
 };
 const NEEDS_COMMUNITY = ['ask-form', 'reply-form', 'report-form'];
 
@@ -163,6 +170,8 @@ document.addEventListener('submit', async ev => {
 document.addEventListener('input', ev => {
   const simulation = ev.target.form;
   if (simulation?.dataset.simulation) return updateSimulation(simulation);
+  if (ev.target.id === 'personal-note-search') state.personalNotes.query = ev.target.value;
+  else if (ev.target.id === 'offline-search') state.offline.query = ev.target.value;
   const key = {
     'course-search': 'search',
     'qa-search': 'communitySearch',
@@ -170,7 +179,16 @@ document.addEventListener('input', ev => {
     'tb-glossary-search': 'glossaryQuery',
     'tb-formula-search': 'formulaQuery'
   }[ev.target.id];
-  if (!key) return;
+  if (!key && !['personal-note-search', 'offline-search'].includes(ev.target.id)) return;
+  if (!key) {
+    if (ev.isComposing) return;
+    const {id, selectionStart} = ev.target;
+    render();
+    const input = document.getElementById(id);
+    input?.focus();
+    try { input?.setSelectionRange(selectionStart, selectionStart); } catch { /* trình duyệt không hỗ trợ */ }
+    return;
+  }
   const {id, value, selectionStart} = ev.target;
   state[key] = value;
   if (ev.isComposing) return; // không cắt ngang bộ gõ tiếng Việt
@@ -183,7 +201,7 @@ document.addEventListener('reset', ev => {
   if (ev.target.dataset?.simulation) queueMicrotask(() => updateSimulation(ev.target));
 });
 document.addEventListener('compositionend', ev => {
-  if (['course-search', 'qa-search', 'tb-cross-search', 'tb-glossary-search', 'tb-formula-search'].includes(ev.target.id)) {
+  if (['course-search', 'qa-search', 'tb-cross-search', 'tb-glossary-search', 'tb-formula-search', 'personal-note-search', 'offline-search'].includes(ev.target.id)) {
     ev.target.dispatchEvent(new Event('input', {bubbles: true}));
   }
 });
@@ -200,6 +218,12 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'tb-formula-topic') {
     state.formulaTopic = el.value || 'all';
     render();
+  } else if (el.id === 'personal-note-course-filter' || el.id === 'personal-note-node-filter') {
+    updatePersonalNoteFilter(el.id, el.value);
+  } else if (el.id === 'spaced-course-filter') {
+    updateSpacedCourse(el.value);
+  } else if (el.id === 'offline-course' || el.id === 'offline-kind') {
+    updateOfflineFilter(el.id, el.value);
   } else if (el.id === 'tb-compare-node') {
     state.compareNodeId = el.value || '';
     state.compareSelected = null;
