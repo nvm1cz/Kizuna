@@ -15,6 +15,7 @@ import {simulationPage} from './simulations.js';
 import {simulations} from '../core/simulations.js';
 import {conceptComparisons} from '../core/concept-comparisons.js';
 import {conceptComparisonsPage} from './concept-comparisons.js';
+import {focusPage} from './focus.js';
 
 const routes = [
   ['search','Tìm kiếm xuyên môn'],
@@ -27,6 +28,7 @@ const routes = [
   ['plan','Kế hoạch học tập'],
   ['simulations','Mô phỏng tương tác'],
   ['concepts','So sánh khái niệm'],
+  ['focus','Học tập trung'],
   ['related','Kiến thức liên môn'],
   ['examples','Ví dụ có hướng dẫn'],
   ['mistakes','Nhật ký lỗi sai'],
@@ -128,6 +130,7 @@ export function teamBPage(){
     plan:()=>studyPlanPage(w.schedule,id==='today',id==='node'?entryId:undefined),
     simulations:()=>simulationPage(id),
     concepts:()=>conceptComparisonsPage(id),
+    focus:()=>focusPage(),
     related:()=>relatedPage(id),
     examples:()=>examplesPage(id),
     mistakes:()=>mistakesPage(w,id,entryId),

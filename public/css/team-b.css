@@ -47,6 +47,30 @@
 .tb-concept-links {flex-wrap:wrap;margin-top:14px;gap:6px 16px}
 .tb-concept-wrap:focus-visible {outline:2px solid var(--brand);outline-offset:2px}
 
+.tb-focus-head {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.tb-focus-form {max-width:590px}
+.tb-focus-fields {display:grid;grid-template-columns:minmax(0,2fr) minmax(120px,1fr);gap:12px}
+.tb-focus-timer {display:grid;justify-items:center;gap:10px;padding:24px 16px;margin-top:16px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-s)}
+.tb-focus-timer output {font-size:clamp(2.8rem,9vw,5.5rem);line-height:1.05;letter-spacing:-.035em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand)}
+.tb-focus-timer h3,.tb-focus-timer p {margin:0;overflow-wrap:anywhere}
+.tb-focus-timer progress {width:min(100%, 360px);accent-color:var(--brand);margin:6px 0}
+.tb-focus-timer .row {justify-content:center;flex-wrap:wrap}
+.tb-focus-timer [hidden] {display:none}
+.tb-focus-logs {display:grid;gap:12px;padding:0;list-style:none}
+.tb-focus-logs li {display:grid;gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+dialog.tb-focus-alert {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  max-width:min(440px, calc(100% - 32px));
+  border:1px solid var(--line);
+  border-radius:var(--r-s);
+  color:var(--ink);
+  box-shadow:0 16px 48px rgb(20 25 60 / .2);
+}
+.tb-focus-alert::backdrop {background:rgb(20 25 60 / .5)}
+@media (max-width:560px) {.tb-focus-fields {grid-template-columns:1fr;gap:0}}
+
 /* No.5 — Tìm kiếm xuyên môn */
 .tb-search-bar {display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;margin-top:14px}
 .tb-search-select {min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}

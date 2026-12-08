@@ -22,6 +22,11 @@
 <body>
   <div id="app"><div class="boot-screen"><img class="brand-mark" src="/favicon.svg" alt=""><p>Đang mở Hustree</p></div></div>
   <div class="toast-stack" role="status" aria-live="polite"></div>
+  <dialog id="tb-focus-alert" class="modal tb-focus-alert" role="alertdialog" aria-labelledby="tb-focus-alert-title" aria-describedby="tb-focus-alert-message">
+    <h2 id="tb-focus-alert-title">Hết giờ tập trung</h2>
+    <p id="tb-focus-alert-message" class="sub"></p>
+    <form method="dialog"><button type="submit" class="btn btn-primary" autofocus>Đã hiểu</button></form>
+  </dialog>
   <noscript>Hustree cần JavaScript để hoạt động. Vui lòng bật JavaScript trong trình duyệt.</noscript>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js" integrity="sha384-QBRYTjAPttRJE6VS+3BZ2pbh2K1WYNBwquAji9CwlJx1Uwk9QxbOQ5GpBhBoj1xg" crossorigin="anonymous"></script>
   <script type="module" src="/js/main.js"></script>

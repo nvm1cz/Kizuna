@@ -9,6 +9,10 @@ function storageKey(uid) {
 
 /** Chuyển Date hoặc chuỗi ISO thành khóa ngày YYYY-MM-DD theo giờ địa phương. */
 export function toDayKey(input = new Date()) {
+  if (typeof input === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input)) {
+    const day = new Date(`${input}T00:00:00Z`);
+    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === input ? input : '';
+  }
   const d = input instanceof Date ? input : new Date(input);
   if (Number.isNaN(d.getTime())) return '';
   const y = d.getFullYear();
@@ -52,6 +56,7 @@ export function addStudyLog(uid, entry, storage = globalThis.localStorage) {
   if (!date) throw new Error('Ngày ghi nhận không hợp lệ.');
 
   const logs = readStudyLogs(uid, storage);
+  if (entry.id && logs.some(log => log.id === entry.id)) return logs;
   const item = {
     id: entry.id || crypto.randomUUID(),
     date,

@@ -10,6 +10,7 @@ import {authSubmits, enter, saveProfile, setAuthMode, showAuthError, signOut} fr
 import {communitySubmits, empathize, loadCommunity} from './community-flow.js';
 import {contributeSubmits, openFile} from './contribute-flow.js';
 import {showPicked} from './dropzone-flow.js';
+import {focusActions, focusStorageChanged, submitFocusSession, syncFocusTimer} from './focus-flow.js';
 import {drawEdges, highlight} from './map-edges.js';
 import {openNotice, readAll} from './notice-flow.js';
 import {setPeriod, toggleRanking} from './ranking-flow.js';
@@ -106,11 +107,13 @@ const actions = {
     notify('Đã xóa phiên học.');
   },
   ...adminActions,
+  ...focusActions,
   ...teamBActions
 };
 
 const submits = {
   'profile-form': saveProfile,
+  'tb-focus-start': submitFocusSession,
   'tb-study-log': (data, form) => {
     if (!state.user?.id) throw new Error('Bạn cần đăng nhập.');
     addStudyLog(state.user.id, {
@@ -220,6 +223,7 @@ document.addEventListener('change', ev => {
 
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
+  if (document.getElementById('tb-focus-alert')?.open) return;
   for (const menu of document.querySelectorAll('.account[open],.bell[open]')) menu.removeAttribute('open');
   if (state.modal) closeModal();
 });
@@ -238,4 +242,8 @@ window.addEventListener('hashchange', () => {
   enterRoute();
 });
 window.addEventListener('online', () => runtime.sync?.flush().catch(() => {}));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') runtime.sync?.flush().catch(() => {}); });
+window.addEventListener('storage', focusStorageChanged);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') runtime.sync?.flush().catch(() => {});
+  else syncFocusTimer();
+});
