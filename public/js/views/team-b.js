@@ -127,7 +127,7 @@ export function teamBPage(){
     formulas:()=>formulasPage(id),
     analytics:()=>analyticsPage(),
     roadmap:()=>roadmapPage(w),
-    plan:()=>studyPlanPage(w.schedule,id==='today',id==='node'?entryId:undefined),
+    plan:()=>studyPlanPage(w.schedule,id==='today',id==='node'?entryId:undefined,state.todayLearning),
     simulations:()=>simulationPage(id),
     concepts:()=>conceptComparisonsPage(id),
     focus:()=>focusPage(),

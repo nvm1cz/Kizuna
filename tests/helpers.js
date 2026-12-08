@@ -6,8 +6,9 @@ export const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
 export const student = {role: 'user', displayName: 'An', majorId: 'IT1', studyYear: 4, points: 0};
 
-export function fakeBackend({signedIn = null, remote = {}, questions = [], preLearning = {}, me = student, notices = {unread: 0, items: []}, pending = [], content = seedContent()} = {}) {
+export function fakeBackend({signedIn = null, remote = {}, questions = [], preLearning = {}, today = {}, me = student, notices = {unread: 0, items: []}, pending = [], content = seedContent()} = {}) {
   const calls = [];
+  const todayStatusRows = structuredClone(today.statuses || []);
   let handler = () => {};
   const log = (name, result) => async (...args) => { calls.push([name, ...args]); return typeof result === 'function' ? result(...args) : result; };
   const backend = {
@@ -36,6 +37,19 @@ export function fakeBackend({signedIn = null, remote = {}, questions = [], preLe
     adminPreLearningQuestions: log('adminPreLearningQuestions', () => structuredClone(preLearning.questions || [])),
     savePreLearningQuestion: log('savePreLearningQuestion'),
     deletePreLearningQuestion: log('deletePreLearningQuestion'),
+    todayStatusRows,
+    async todayStudyStatuses(courseId, date, nodeIds) {
+      calls.push(['todayStudyStatuses', courseId, date, nodeIds]);
+      if (today.loadError) throw today.loadError;
+      return structuredClone(todayStatusRows.filter(row => nodeIds.includes(row.nodeId)));
+    },
+    async setTodayStudyDone(courseId, date, nodeId, done) {
+      calls.push(['setTodayStudyDone', courseId, date, nodeId, done]);
+      if (today.saveError) throw today.saveError;
+      const current = todayStatusRows.find(row => row.nodeId === nodeId);
+      if (current) current.done = done;
+      else todayStatusRows.push({nodeId, done});
+    },
     upload: log('upload', (uid, file) => `${uid}/${file.name}`), fileUrl: log('fileUrl', path => 'https://kho/' + path),
     submitContribution: log('submitContribution'), myContributions: async () => [], leaderboard: async () => [{rank: 1, name: 'Bình <b>', count: 3, points: 30, mine: false}],
     pending: async () => structuredClone(pending), reports: async () => [], users: async () => [],
@@ -59,9 +73,9 @@ export function fakeBrowser(hash, {elements = {}, stored = {}} = {}) {
   return {handlers, store, app};
 }
 
-export async function boot(hash, {user: signedIn = null, options, remote, questions, preLearning, me, notices, pending, ...env} = {}) {
+export async function boot(hash, {user: signedIn = null, options, remote, questions, preLearning, today, me, notices, pending, ...env} = {}) {
   const {handlers, store, app} = fakeBrowser(hash, env);
-  const backend = fakeBackend({signedIn, remote, questions, preLearning, me, notices, pending});
+  const backend = fakeBackend({signedIn, remote, questions, preLearning, today, me, notices, pending});
   const {start} = await import('../public/js/app/app.js');
   start(backend, options);
   await settle();

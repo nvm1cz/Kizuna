@@ -51,6 +51,7 @@ const emptyPreLearning = () => ({
   mode: 'select', courseId: '', questions: [], answers: {}, index: 0, attemptKey: null,
   result: null, error: '', history: [], historyStatus: 'idle', historyError: ''
 });
+const emptyTodayLearning = () => ({owner: null, date: '', status: 'idle', completion: {}, savingNodes: [], error: ''});
 
 export const state = {
   // 'boot' | 'setup' | 'out' | 'recovery' | 'loading' | 'failed' | 'onboarding' | 'in'
@@ -68,6 +69,7 @@ export const state = {
   courseScope: 'year', focusQuestion: null,
   contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
   preLearning: emptyPreLearning(),
+  todayLearning: emptyTodayLearning(),
   qa: emptyCommunity(), qaError: false, busy: false
 };
 
@@ -86,7 +88,7 @@ export function resetView() {
     modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
     me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
-    preLearning: emptyPreLearning()
+    preLearning: emptyPreLearning(), todayLearning: emptyTodayLearning()
   });
 }
 

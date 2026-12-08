@@ -1,9 +1,9 @@
-/** Luồng riêng của Team B, không ghi vào Supabase production. */
+/** Luồng Team B, bao gồm đồng bộ trạng thái nhiệm vụ hôm nay qua RPC. */
 import {nodes,getNode,getCourse} from '../core/catalog.js';
 import {local,state} from '../core/store.js';
 import {planLearning,readWorkspace,saveWorkspace,upsertMistake,diagnosticWeakNodes,readDiagnostic,recordDiagnosticResult,mergeMistakes} from '../core/team-b.js';
 import {resetTeamBRemote} from '../core/team-b-remote.js';
-import {editStudyTask,makeStudySchedule} from '../core/study-plan.js';
+import {editStudyTask,hoChiMinhTodayKey,makeStudySchedule} from '../core/study-plan.js';
 import {runtime} from './runtime.js';
 import {notify,render} from './render.js';
 const uid=()=>state.user?.id;
@@ -14,6 +14,8 @@ const value=(data,name)=>String(data.get(name)||'').trim();
 const ok=(v,msg)=>{if(!v)throw new Error(msg)};
 const redraw=msg=>{render();notify(msg)};
 const remote=()=>resetTeamBRemote(uid());
+let todayRequest=0;
+const isTodayPlan=()=>state.phase==='in'&&state.route==='team-b'&&state.segments[1]==='plan'&&state.segments[2]==='today';
 export async function refreshTeamB(){
   const owner=uid();if(!owner)return;const r=remote(),token=++r.token;
   r.status='loading';r.error='';
@@ -24,6 +26,44 @@ export async function refreshTeamB(){
     Object.assign(r,{status:'ready',mistakes,...buddy});
   }catch(e){if(uid()!==owner||r.token!==token)return;Object.assign(r,{status:'unavailable',error:e.message||'Chưa kết nối được backend Team B.'});}
   if(state.route==='team-b')render();
+}
+export async function loadTodayLearning(){
+  const owner=uid();if(!owner)return;
+  const token=++todayRequest,date=hoChiMinhTodayKey(),schedule=readWorkspace(owner).schedule;
+  const tasks=(schedule?.tasks||[]).filter(task=>task.date===date);
+  Object.assign(state.todayLearning,{
+    owner,date,status:tasks.length?'loading':'ready',
+    completion:Object.fromEntries(tasks.map(task=>[task.nodeId,task.done===true])),
+    savingNodes:[],error:''
+  });
+  render();
+  if(!tasks.length)return;
+  try{
+    const statuses=await runtime.backend.todayStudyStatuses(schedule.courseId,date,tasks.map(task=>task.nodeId));
+    if(uid()!==owner||token!==todayRequest||!isTodayPlan())return;
+    if(!Array.isArray(statuses))throw Error('Máy chủ trả về trạng thái nhiệm vụ không hợp lệ.');
+    const taskIds=new Set(tasks.map(task=>task.nodeId)),completion={...state.todayLearning.completion};
+    for(const entry of statuses){
+      if(!entry||!taskIds.has(entry.nodeId)||typeof entry.done!=='boolean')throw Error('Máy chủ trả về trạng thái nhiệm vụ không hợp lệ.');
+      completion[entry.nodeId]=entry.done;
+    }
+    Object.assign(state.todayLearning,{status:'ready',completion,error:''});
+    const workspace=readWorkspace(owner);
+    let changed=false;
+    for(const task of workspace.schedule?.tasks||[]){
+      if(task.date===date&&Object.hasOwn(completion,task.nodeId)&&task.done!==completion[task.nodeId]){
+        task.done=completion[task.nodeId];changed=true;
+      }
+    }
+    if(changed){
+      try{saveWorkspace(owner,workspace);}
+      catch{notify('Đã tải trạng thái từ máy chủ nhưng không cập nhật được bản kế hoạch trên thiết bị.',true);}
+    }
+  }catch(error){
+    if(uid()!==owner||token!==todayRequest||!isTodayPlan())return;
+    Object.assign(state.todayLearning,{status:'error',error:error.message||'Không tải được trạng thái nhiệm vụ.'});
+  }
+  if(isTodayPlan())render();
 }
 const requireRemote=()=>ok(remote().status==='ready','Backend Team B chưa sẵn sàng. Hãy thử tải lại.');
 const finish=async (msg,owner=uid())=>{stillOwner(owner);await refreshTeamB();if(uid()===owner)notify(msg)};
@@ -91,6 +131,31 @@ export const teamBSubmits={
   }
 };
 export const teamBActions={
+  'today-refresh':guarded(()=>loadTodayLearning()),
+  'today-task-toggle':guarded(async el=>{
+    const owner=uid(),model=state.todayLearning,nodeId=String(el.dataset.id||''),courseId=String(el.dataset.course||''),date=String(el.dataset.date||'');
+    ok(owner&&model.owner===owner&&model.date===date&&model.status==='ready','Trạng thái nhiệm vụ chưa sẵn sàng. Hãy thử tải lại.');
+    const workspace=get(),task=workspace.schedule?.tasks.find(item=>item.nodeId===nodeId&&item.date===date);
+    ok(task&&workspace.schedule.courseId===courseId,'Không tìm thấy nhiệm vụ hôm nay.');
+    ok(!model.savingNodes.includes(nodeId),'Đang lưu trạng thái nhiệm vụ này.');
+    const done=model.completion[nodeId]!==true;
+    model.savingNodes=[...model.savingNodes,nodeId];render();
+    try{
+      await runtime.backend.setTodayStudyDone(courseId,date,nodeId,done);
+      stillOwner(owner);
+      model.completion={...model.completion,[nodeId]:done};
+      let cacheFailed=false;
+      try{
+        const latest=readWorkspace(owner),current=latest.schedule?.tasks.find(item=>item.nodeId===nodeId&&item.date===date);
+        if(latest.schedule?.courseId===courseId&&current&&current.done!==done){current.done=done;saveWorkspace(owner,latest);}
+      }catch{cacheFailed=true;}
+      if(isTodayPlan())render();
+      notify(cacheFailed?'Đã lưu trạng thái trên máy chủ nhưng không cập nhật được bản kế hoạch trên thiết bị.':done?'Đã đánh dấu hoàn thành.':'Đã đánh dấu chưa hoàn thành.',cacheFailed);
+    }finally{
+      model.savingNodes=model.savingNodes.filter(id=>id!==nodeId);
+      if(isTodayPlan())render();
+    }
+  }),
   'tb-material-reset':()=>{
     state.materialFilters={};
     render();

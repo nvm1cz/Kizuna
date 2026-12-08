@@ -113,6 +113,13 @@ export function createBackend(client, home) {
     tbRespondRequest: (uid,id,status)=>data(client.from('tb_buddy_requests').update({status}).eq('id',id).eq('recipient_id',uid).eq('status','pending').select('id').single()),
     tbCancelRequest: (uid,id)=>data(client.from('tb_buddy_requests').delete().eq('id',id).eq('sender_id',uid).eq('status','pending').select('id').single()),
 
+    todayStudyStatuses: (courseId, date, nodeIds) => rpc('today_study_task_statuses', {
+      p_course_id: courseId, p_task_date: date, p_node_ids: nodeIds
+    }),
+    setTodayStudyDone: (courseId, date, nodeId, done) => rpc('set_today_study_task_done', {
+      p_course_id: courseId, p_task_date: date, p_node_id: nodeId, p_completed: done
+    }),
+
     community: () => rpc('community_snapshot'),
     ask: q => rpc('ask_question', {p_node_id: q.nodeId, p_course_id: q.courseId, p_title: q.title, p_body: q.body}),
     reply: (questionId, body) => rpc('reply_question', {p_question_id: questionId, p_body: body}),

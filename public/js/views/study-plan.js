@@ -1,5 +1,5 @@
 import {getCourse, getNode} from '../core/catalog.js';
-import {scheduleLastDay, todayKey} from '../core/study-plan.js';
+import {hoChiMinhTodayKey, scheduleLastDay, todayKey} from '../core/study-plan.js';
 import {courseOptions, esc, link} from './helpers.js';
 import {ico} from './icons.js';
 
@@ -42,24 +42,12 @@ function scheduleForm(schedule, today) {
   </section>`;
 }
 
-function taskRow(task, schedule, lastDay, index) {
+function taskRow(task, schedule, lastDay, index, {todayOnly = false, completed = task.done, disabled = false} = {}) {
   const node = getNode(task.nodeId);
   const title = node?.title || task.nodeId;
-  const action = task.done ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành';
-  const status = task.done ? 'Đã hoàn thành' : 'Chưa hoàn thành';
-  return `<li class="tb-schedule-task${task.done ? ' is-done' : ''}">
-    <div class="tb-schedule-task-head">
-      <div>
-        <strong>${esc(title)}</strong>
-        <div class="tb-schedule-task-meta">
-          <span class="tb-schedule-status">${task.done ? ico('check', 14) : ''}${status}</span>
-          <span class="muted">${esc(task.minutes)} phút</span>
-          ${node ? subjectLink(node, 'Mở chủ đề') : ''}
-        </div>
-      </div>
-      <button type="button" class="btn btn-soft" data-action="tb-schedule-toggle" data-id="${esc(task.nodeId)}" aria-label="${esc(`${action} chủ đề ${title}`)}">${action}</button>
-    </div>
-    <details class="tb-schedule-edit">
+  const action = completed ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành';
+  const status = completed ? 'Đã hoàn thành' : 'Chưa hoàn thành';
+  const details = todayOnly ? '' : `<details class="tb-schedule-edit">
       <summary aria-label="${esc(`Chỉnh lịch chủ đề ${title}`)}">Chỉnh lịch</summary>
       <form class="tb-schedule-edit-fields" data-form="tb-schedule-edit">
         <input type="hidden" name="node" value="${esc(task.nodeId)}">
@@ -73,7 +61,20 @@ function taskRow(task, schedule, lastDay, index) {
         </div>
         <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
       </form>
-    </details>
+    </details>`;
+  return `<li class="tb-schedule-task${completed ? ' is-done' : ''}">
+    <div class="tb-schedule-task-head">
+      <div>
+        <strong>${esc(title)}</strong>
+        <div class="tb-schedule-task-meta">
+          <span class="tb-schedule-status">${completed ? ico('check', 14) : ''}${status}</span>
+          <span class="muted">${esc(task.minutes)} phút</span>
+          ${node ? subjectLink(node, 'Mở chủ đề') : ''}
+        </div>
+      </div>
+      <button type="button" class="btn btn-soft" data-action="${todayOnly ? 'today-task-toggle' : 'tb-schedule-toggle'}" data-id="${esc(task.nodeId)}"${todayOnly ? ` data-course="${esc(schedule.courseId)}" data-date="${esc(task.date)}"${disabled ? ' disabled' : ''}` : ''} aria-label="${esc(`${action} chủ đề ${title}`)}">${action}</button>
+    </div>
+    ${details}
   </li>`;
 }
 
@@ -120,15 +121,46 @@ function scheduleAgenda(schedule, today, todayOnly, node) {
   </section>`;
 }
 
-export function studyPlanPage(schedule, todayOnly = false, nodeId) {
-  const today = todayKey();
-  if (todayOnly && !schedule) {
-    return `<section class="node-step tb-schedule">
-      <h2>Việc học hôm nay</h2>
-      <p class="muted">Tạo kế hoạch để xem các nhiệm vụ trong ngày.</p>
-      ${link('team-b/plan', 'btn btn-primary', 'Tạo kế hoạch')}
-    </section>`;
-  }
+export function studyPlanPage(schedule, todayOnly = false, nodeId, todayState) {
+  const today = todayOnly ? hoChiMinhTodayKey() : todayKey();
+  if (todayOnly) return todayPage(schedule, today, todayState);
   const node = schedule && !todayOnly ? getNode(nodeId) : null;
-  return `${todayOnly || node ? '' : scheduleForm(schedule, today)}${schedule ? scheduleAgenda(schedule, today, todayOnly, node) : ''}`;
+  return `${node ? '' : scheduleForm(schedule, today)}${schedule ? scheduleAgenda(schedule, today, false, node) : ''}`;
+}
+
+function todayPage(schedule, today, todayState) {
+  const tasks = (schedule?.tasks || []).filter(task => task.date === today);
+  const current = todayState?.date === today ? todayState : null;
+  const completion = task => current && Object.hasOwn(current.completion || {}, task.nodeId)
+    ? current.completion[task.nodeId] === true : task.done === true;
+  const completed = tasks.filter(completion).length;
+  const remaining = tasks.length - completed;
+  const canToggle = current?.status === 'ready';
+  const rows = tasks.map((task, index) => taskRow(task, schedule, '', index + 1, {
+    todayOnly: true, completed: completion(task),
+    disabled: !canToggle || current.savingNodes?.includes(task.nodeId)
+  })).join('');
+  const loading = current?.status === 'loading' ? '<p class="tb-today-message" role="status">Đang tải trạng thái nhiệm vụ…</p>' : '';
+  const error = current?.status === 'error'
+    ? `<div class="tb-today-error" role="alert"><p>${esc(current.error || 'Không tải được trạng thái nhiệm vụ.')}</p><button class="btn btn-soft" type="button" data-action="today-refresh">Thử lại</button></div>`
+    : '';
+  const course = schedule ? `<p class="muted">${esc(getCourse(schedule.courseId)?.name || schedule.courseId)}</p>` : '';
+  return `<section class="node-step tb-schedule tb-today" aria-labelledby="tb-today-title">
+    <header class="tb-schedule-head">
+      <div>
+        <h2 id="tb-today-title">今日の学習</h2>
+        <p class="muted"><time datetime="${esc(today)}">${esc(dateLabel(today))}</time></p>
+        ${course}
+      </div>
+      ${link('team-b/plan', 'btn btn-soft', 'Xem kế hoạch học tập')}
+    </header>
+    <div class="tb-today-summary" aria-label="Thống kê nhiệm vụ hôm nay">
+      <div><strong>${tasks.length}</strong><span>Tổng nhiệm vụ</span></div>
+      <div><strong>${completed}</strong><span>Đã hoàn thành</span></div>
+      <div><strong>${remaining}</strong><span>Chưa hoàn thành</span></div>
+    </div>
+    <progress class="tb-today-progress" max="${Math.max(tasks.length, 1)}" value="${completed}" aria-label="Tiến độ nhiệm vụ">${completed}/${tasks.length}</progress>
+    ${loading}${error}
+    ${tasks.length ? `<ul class="tb-today-tasks">${rows}</ul>` : '<p class="tb-schedule-empty muted">Hôm nay chưa có nhiệm vụ học tập.</p>'}
+  </section>`;
 }

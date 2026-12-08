@@ -246,9 +246,19 @@ dialog.tb-focus-alert {
 .tb-schedule-unplanned {margin-top:18px;padding:12px 16px;border-radius:var(--r-s);background:var(--warn-soft)}
 .tb-schedule-unplanned ul {margin:6px 0 0;padding-left:20px;list-style:disc}
 .tb-schedule > p + a {margin-top:14px}
+.tb-today-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.tb-today-summary > div {display:grid;gap:4px;padding:14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--bg)}
+.tb-today-summary strong {font-size:1.35rem}
+.tb-today-summary span {color:var(--muted)}
+.tb-today-progress {display:block;width:100%;height:10px;margin:14px 0 18px;accent-color:var(--ok)}
+.tb-today-tasks {padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden}
+.tb-today-message {padding:10px 12px;border-radius:var(--r-s);background:var(--brand-soft);color:var(--brand-deep)}
+.tb-today-error {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:var(--r-s);background:var(--warn-soft)}
+.tb-today-error p {margin:0}
 
 @container page (max-width:520px) {
   .tb-schedule-fields, .tb-schedule-edit-fields {grid-template-columns:1fr}
+  .tb-today-summary {grid-template-columns:1fr}
 }
 
 .tb-material-head, .tb-material-source, .tb-material-foot {
