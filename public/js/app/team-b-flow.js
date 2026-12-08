@@ -8,6 +8,7 @@ import {notify,render} from './render.js';
 const uid=()=>state.user?.id;
 const get=()=>readWorkspace(uid());
 const save=w=>saveWorkspace(uid(),w);
+const stillOwner=owner=>ok(uid()===owner,'Phiên đăng nhập đã thay đổi. Hãy thử lại.');
 const value=(data,name)=>String(data.get(name)||'').trim();
 const ok=(v,msg)=>{if(!v)throw new Error(msg)};
 const redraw=msg=>{render();notify(msg)};
@@ -24,7 +25,7 @@ export async function refreshTeamB(){
   if(state.route==='team-b')render();
 }
 const requireRemote=()=>ok(remote().status==='ready','Backend Team B chưa sẵn sàng. Hãy thử tải lại.');
-const finish=async msg=>{await refreshTeamB();notify(msg)};
+const finish=async (msg,owner=uid())=>{stillOwner(owner);await refreshTeamB();if(uid()===owner)notify(msg)};
 const guarded=fn=>async el=>{if(state.busy)return;state.busy=true;try{await fn(el)}catch(e){notify(e.message,true)}finally{state.busy=false}};
 export const teamBSubmits={
   'tb-plan':data=>{
@@ -41,48 +42,49 @@ export const teamBSubmits={
     save(w);redraw('Đã tạo lộ trình.');
   },
   'tb-mistake':async data=>{
-    const w=get(),old=value(data,'id'),nodeId=value(data,'node'),error=value(data,'error'),cause=value(data,'cause'),fix=value(data,'fix');
+    const owner=uid(),w=get(),old=value(data,'id'),nodeId=value(data,'node'),error=value(data,'error'),cause=value(data,'cause'),fix=value(data,'fix');
     ok(getNode(nodeId),'Hãy chọn chủ đề hợp lệ.');ok([error,cause,fix].every(s=>s&&s.length<=500),'Hãy nhập đầy đủ thông tin, tối đa 500 ký tự mỗi mục.');
     const r=remote(),existing=mergeMistakes(w.mistakes,r.mistakes).find(x=>x.id===old);
     ok(!old||existing,'Không tìm thấy lỗi sai cần sửa.');
     const entry={id:old||crypto.randomUUID(),nodeId,error,cause,fix,updatedAt:new Date().toISOString()};
-    if(r.status==='ready'){
-      await runtime.backend.tbSaveMistake(uid(),entry);
-      w.mistakes=w.mistakes.filter(x=>x.id!==entry.id);save(w);
-      await refreshTeamB();
+    const online=r.status==='ready';
+    if(online){
+      await runtime.backend.tbSaveMistake(owner,entry);
+      stillOwner(owner);w.mistakes=w.mistakes.filter(x=>x.id!==entry.id);saveWorkspace(owner,w);
+      await refreshTeamB();stillOwner(owner);
     }else{
       ok(!existing?.cloud,'Lỗi sai đã lưu trên máy chủ; cần kết nối để chỉnh sửa.');
       w.mistakes=upsertMistake(w.mistakes,entry);save(w);
     }
-    if(state.segments[2]==='edit')location.hash='#/team-b/mistakes';else redraw(r.status==='ready'?'Đã lưu lỗi sai trên máy chủ.':'Đã lưu lỗi sai trên thiết bị.');
+    if(state.segments[2]==='edit')location.hash='#/team-b/mistakes';else redraw(online?'Đã lưu lỗi sai trên máy chủ.':'Đã lưu lỗi sai trên thiết bị.');
   },
   'tb-buddy':async data=>{
     const courseId=value(data,'course'),nodeId=value(data,'node'),goal=value(data,'goal'),name=value(data,'nickname');
     ok(getCourse(courseId),'Hãy chọn môn học.');ok(!nodeId||getNode(nodeId)?.courseId===courseId,'Chủ đề không thuộc môn học.');ok(goal&&goal.length<=200,'Nhập mục tiêu tối đa 200 ký tự.');ok(name&&name.length<=60,'Nhập biệt danh tối đa 60 ký tự.');
     requireRemote();
-    await runtime.backend.tbPublishBuddy(uid(),{courseId,nodeId,goal,name});
-    await finish('Đã đăng nhu cầu tìm bạn học.');
+    const owner=uid();await runtime.backend.tbPublishBuddy(owner,{courseId,nodeId,goal,name});
+    await finish('Đã đăng nhu cầu tìm bạn học.',owner);
   }
 };
 export const teamBActions={
   'tb-refresh':guarded(()=>refreshTeamB()),
   'tb-mistake-delete':guarded(async el=>{
     if(!window.confirm('Xóa lỗi sai này?'))return;
-    const r=remote(),w=get(),id=el.dataset.id;
-    if(r.mistakes.some(e=>e.id===id)){requireRemote();await runtime.backend.tbDeleteMistake(uid(),id);}
-    w.mistakes=w.mistakes.filter(e=>e.id!==id);save(w);
-    if(r.status==='ready')await refreshTeamB();redraw('Đã xóa lỗi sai.');
+    const owner=uid(),r=remote(),w=get(),id=el.dataset.id;
+    if(r.mistakes.some(e=>e.id===id)){requireRemote();await runtime.backend.tbDeleteMistake(owner,id);}
+    stillOwner(owner);w.mistakes=w.mistakes.filter(e=>e.id!==id);saveWorkspace(owner,w);
+    if(r.status==='ready')await refreshTeamB();stillOwner(owner);redraw('Đã xóa lỗi sai.');
   }),
   'tb-sync-mistakes':guarded(async ()=>{
-    requireRemote();const w=get(),known=new Set(remote().mistakes.map(e=>e.id));
+    requireRemote();const owner=uid(),w=get(),known=new Set(remote().mistakes.map(e=>e.id));
     for(const e of [...w.mistakes]){
-      if(!known.has(e.id))await runtime.backend.tbSaveMistake(uid(),e);
-      w.mistakes=w.mistakes.filter(x=>x.id!==e.id);save(w);
+      stillOwner(owner);if(!known.has(e.id))await runtime.backend.tbSaveMistake(owner,e);
+      stillOwner(owner);w.mistakes=w.mistakes.filter(x=>x.id!==e.id);saveWorkspace(owner,w);
     }
-    await finish('Đã đồng bộ ghi chú lỗi sai.');
+    await finish('Đã đồng bộ ghi chú lỗi sai.',owner);
   }),
-  'tb-request':guarded(async el=>{requireRemote();ok(remote().peers.some(p=>p.id===el.dataset.id),'Hồ sơ không còn khả dụng.');await runtime.backend.tbSendRequest(uid(),el.dataset.id);await finish('Đã gửi yêu cầu kết nối.');}),
-  'tb-respond':guarded(async el=>{requireRemote();ok(['accepted','declined'].includes(el.dataset.status),'Trạng thái không hợp lệ.');await runtime.backend.tbRespondRequest(uid(),el.dataset.id,el.dataset.status);await finish('Đã cập nhật yêu cầu.');}),
-  'tb-cancel':guarded(async el=>{requireRemote();await runtime.backend.tbCancelRequest(uid(),el.dataset.id);await finish('Đã hủy yêu cầu.');}),
-  'tb-unpublish':guarded(async ()=>{requireRemote();if(!window.confirm('Gỡ hồ sơ tìm bạn học? Các yêu cầu liên quan cũng sẽ được xóa.'))return;await runtime.backend.tbRemoveBuddy(uid());await finish('Đã gỡ hồ sơ tìm bạn học.');})
+  'tb-request':guarded(async el=>{requireRemote();ok(remote().peers.some(p=>p.id===el.dataset.id),'Hồ sơ không còn khả dụng.');const owner=uid();await runtime.backend.tbSendRequest(owner,el.dataset.id);await finish('Đã gửi yêu cầu kết nối.',owner);}),
+  'tb-respond':guarded(async el=>{requireRemote();ok(['accepted','declined'].includes(el.dataset.status),'Trạng thái không hợp lệ.');const owner=uid();await runtime.backend.tbRespondRequest(owner,el.dataset.id,el.dataset.status);await finish('Đã cập nhật yêu cầu.',owner);}),
+  'tb-cancel':guarded(async el=>{requireRemote();const owner=uid();await runtime.backend.tbCancelRequest(owner,el.dataset.id);await finish('Đã hủy yêu cầu.',owner);}),
+  'tb-unpublish':guarded(async ()=>{requireRemote();if(!window.confirm('Gỡ hồ sơ tìm bạn học? Các yêu cầu liên quan cũng sẽ được xóa.'))return;const owner=uid();await runtime.backend.tbRemoveBuddy(owner);await finish('Đã gỡ hồ sơ tìm bạn học.',owner);})
 };

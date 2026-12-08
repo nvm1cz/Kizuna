@@ -42,3 +42,7 @@ test('diagnostic accepts valid node results and isolates account and course',()=
 test('server record wins over a duplicate local cached mistake',()=>{
   assert.equal(mergeMistakes([{id:'1',error:'local'}],[{id:'1',error:'server'}])[0].error,'server');
 });
+
+test('diagnostic weak result can recommend reviewing a previously clear Node',()=>{
+  assert.equal(planLearning(nodes,{a:'clear'},['a'],'foundation',10).planned[0].id,'a');
+});

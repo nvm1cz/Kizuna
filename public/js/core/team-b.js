@@ -4,7 +4,7 @@ export function planLearning(list,progress,weak,goal,budget) {
   const weakSet=new Set(weak||[]);
   const priority=n=>(weakSet.has(n.id)?100:0)+(progress[n.id]==='stuck'?40:0)+(goal==='practice'?Number(n.stage||0)*5:goal==='exam'?Number(n.stage||0)*3:Math.max(0,4-Number(n.stage||0))*5);
   const mastered=(id,path=new Set())=>{
-    if(path.has(id)||!map.has(id)||progress[id]!=='clear')return false;
+    if(path.has(id)||!map.has(id)||progress[id]!=='clear'||weakSet.has(id))return false;
     const next=new Set(path);next.add(id);
     return (map.get(id).deps||[]).every(dep=>mastered(dep,next));
   };
@@ -23,7 +23,7 @@ export function planLearning(list,progress,weak,goal,budget) {
   for(const n of ordered){
     const cost=minutes(n);
     if((n.deps||[]).every(d=>mastered(d)||planned.some(p=>p.id===d))&&used+cost<=budget){
-      planned.push({id:n.id,minutes:cost,reason:weakSet.has(n.id)?'Kiến thức tự khai báo còn yếu':progress[n.id]==='stuck'?'Đang cần gỡ rối':'Theo thứ tự tiên quyết'});used+=cost;
+      planned.push({id:n.id,minutes:cost,reason:weakSet.has(n.id)?'Kiến thức được xác định còn yếu':progress[n.id]==='stuck'?'Đang cần gỡ rối':'Theo thứ tự tiên quyết'});used+=cost;
     } else deferred.push(n.id);
   }
   return {planned,deferred,blocked:[...blocked],used};
