@@ -7,7 +7,7 @@ import {ico} from './icons.js';
 import {modal} from './modal.js';
 import {layoutClass, onRankingTab, rankingAside} from './ranking.js';
 
-const NAV = [['home', 'compass', 'Môn học'], ['community', 'message', 'Hỏi đáp'], ['contribute', 'gift', 'Đóng góp']];
+const NAV = [['home', 'compass', 'Môn học'], ['community', 'message', 'Hỏi đáp'], ['contribute', 'gift', 'Đóng góp'], ['team-b', 'book', 'Công cụ học']];
 const activeNav = () => ['home', 'courses', 'my', 'course', 'node'].includes(state.route) ? 'home' : state.route;
 
 const NOTICE_ICON = {reply: 'message', question: 'help', contribution: 'gift', review: 'check', report: 'flag'};

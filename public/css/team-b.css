@@ -1,0 +1,10 @@
+.tb-workspace .node-step {margin-top:14px;padding:20px;border:1px solid #e0e4ec;border-radius:14px;background:#fff}
+.tb-workspace .tabs {flex-wrap:wrap}
+.tb-step,.tb-entry {padding:12px;margin:10px 0;border:1px solid #e0e4ec;border-radius:10px}
+.tb-step summary {cursor:pointer;font-weight:600}
+.tb-step p,.tb-entry p {margin:8px 0;overflow-wrap:anywhere}
+.tb-list {list-style:none;padding:0;display:grid;gap:10px}
+.tb-node-tools {margin-top:16px;padding:14px;border:1px solid #e0e4ec;border-radius:10px}
+.tb-node-tools .row,.tb-entry .row {flex-wrap:wrap;margin-top:10px}
+.tb-workspace textarea {min-height:80px}
+.tb-workspace .field small {font-size:12px}

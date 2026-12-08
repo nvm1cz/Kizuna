@@ -13,6 +13,7 @@ import {setPeriod, toggleRanking} from './ranking-flow.js';
 import {closeModal, notify, openModal, render} from './render.js';
 import {enterRoute} from './route-flow.js';
 import {runtime} from './runtime.js';
+import {teamBActions, teamBSubmits} from './team-b-flow.js';
 import {explainLock, setStatus} from './study-flow.js';
 
 const calm = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,10 +69,11 @@ const actions = {
   'open-file': el => openFile(el.dataset.path),
   'open-notice': el => openNotice(el.dataset.id, el.dataset.link),
   'read-all': readAll,
-  ...adminActions
+  ...adminActions,
+  ...teamBActions
 };
 
-const submits = {'profile-form': saveProfile, ...communitySubmits, ...contributeSubmits, ...adminSubmits};
+const submits = {'profile-form': saveProfile, ...communitySubmits, ...contributeSubmits, ...adminSubmits, ...teamBSubmits};
 const NEEDS_COMMUNITY = ['ask-form', 'reply-form', 'report-form'];
 
 document.addEventListener('click', ev => {

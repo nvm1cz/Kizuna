@@ -8,6 +8,7 @@ import {contributePage} from '../views/contribute.js';
 import {coursePage} from '../views/course/index.js';
 import {helpPage} from '../views/help.js';
 import {homePage} from '../views/home.js';
+import {teamBPage} from '../views/team-b.js';
 import {nodePage} from '../views/node.js';
 import {onboardingPage, profilePage} from '../views/profile.js';
 import {shell} from '../views/shell.js';
@@ -22,6 +23,7 @@ function currentPage() {
   if (route === 'course' && getCourse(id)) return coursePage(id);
   if (route === 'node' && getNode(id)) return nodePage(id);
   if (route === 'admin' && isAdmin()) return adminPage();
+  if (route === 'team-b') return teamBPage();
   return (new Map([['community', communityPage], ['contribute', contributePage], ['profile', profilePage], ['help', helpPage]]).get(route) || notFound)();
 }
 

@@ -5,6 +5,7 @@ import {local, state, STATUS, getStatus, unlocked, mastered, hasEmpathy, empathy
 import {documentLink, esc, link} from './helpers.js';
 import {ico} from './icons.js';
 import {offlineNote, questionCard} from './questions.js';
+import {teamBNodeTools} from './team-b.js';
 
 const resource = (r, main = false) => documentLink(r, `resource ${main ? 'is-main' : ''}`,
   `<span class="paper-icon">${ico(r.filePath ? 'file' : 'book', 22)}</span><span><strong>${esc(r.title)}</strong><small>${main ? 'Nên đọc trước' : 'Đọc thêm'}${r.by ? ` · ${esc(r.by)} đóng góp` : ''}</small></span>${ico('external', 18)}`);
@@ -52,6 +53,6 @@ export function nodePage(id) {
   ];
   return `${link(`course/${c.id}`, 'back-link', `${ico('back', 18)} ${esc(c.name)}`)}
   <div class="node-layout"><aside class="toc" aria-label="Các mục"><ol>${NODE_STEPS.map((name, i) => `<li><button type="button" data-action="jump" data-target="step-${i + 1}">${name}</button></li>`).join('')}</ol></aside>
-  <article class="node"><header class="node-head"><h1>${esc(n.title)}</h1></header>
+  <article class="node"><header class="node-head"><h1>${esc(n.title)}</h1></header>${teamBNodeTools(id)}
   ${NODE_STEPS.map((name, i) => `<section class="node-step" id="step-${i + 1}"><h2><span>${i + 1}</span>${name}</h2>${bodies[i]}</section>`).join('')}</article></div>`;
 }
