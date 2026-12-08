@@ -1,7 +1,8 @@
 /** Gắn sự kiện. Nút bấm dùng data-action="tên", tra trong bảng actions. */
-import {getNode} from '../core/catalog.js';
+import {courses, getNode} from '../core/catalog.js';
 import {local, state} from '../core/store.js';
 import {MAX_COMPARE, toggleSelection} from '../core/vinh-compare.js';
+import {addStudyLog, clearSampleLogs, removeStudyLog, seedSampleLogs} from '../core/vinh-analytics.js';
 import {majorOptions, topicOptions} from '../views/helpers.js';
 import {adminActions, adminSubmits, pickFile} from './admin-flow.js';
 import {authSubmits, enter, saveProfile, setAuthMode, showAuthError, signOut} from './auth-flow.js';
@@ -81,11 +82,49 @@ const actions = {
   },
   'tb-compare-reset': () => { state.compareSelected = null; render(); },
   'tb-compare-clear': () => { state.compareSelected = []; render(); },
+  'tb-glossary-course': el => { state.glossaryCourse = el.dataset.course || 'all'; render(); },
+  'tb-glossary-reset': () => { state.glossaryQuery = ''; state.glossaryCourse = 'all'; render(); },
+  'tb-formula-reset': () => { state.formulaQuery = ''; state.formulaCourse = 'all'; state.formulaTopic = 'all'; render(); },
+  'tb-analytics-period': el => { state.analyticsPeriod = el.dataset.period === 'week' ? 'week' : 'day'; render(); },
+  'tb-analytics-seed': () => {
+    if (!state.user?.id) return;
+    seedSampleLogs(state.user.id, courses);
+    render();
+    notify('Đã nạp dữ liệu mẫu 14 ngày để xem biểu đồ.');
+  },
+  'tb-analytics-clear-sample': () => {
+    if (!state.user?.id) return;
+    clearSampleLogs(state.user.id);
+    render();
+    notify('Đã xóa dữ liệu mẫu.');
+  },
+  'tb-study-log-delete': el => {
+    if (!state.user?.id) return;
+    removeStudyLog(state.user.id, el.dataset.id);
+    render();
+    notify('Đã xóa phiên học.');
+  },
   ...adminActions,
   ...teamBActions
 };
 
-const submits = {'profile-form': saveProfile, ...communitySubmits, ...contributeSubmits, ...adminSubmits, ...teamBSubmits};
+const submits = {
+  'profile-form': saveProfile,
+  'tb-study-log': (data, form) => {
+    if (!state.user?.id) throw new Error('Bạn cần đăng nhập.');
+    addStudyLog(state.user.id, {
+      courseId: String(data.get('course') || '').trim(),
+      date: String(data.get('date') || '').trim(),
+      minutes: data.get('minutes'),
+      reviews: data.get('reviews'),
+      note: String(data.get('note') || '')
+    });
+    form?.reset?.();
+    render();
+    notify('Đã lưu phiên học vào thống kê.');
+  },
+  ...communitySubmits, ...contributeSubmits, ...adminSubmits, ...teamBSubmits
+};
 const NEEDS_COMMUNITY = ['ask-form', 'reply-form', 'report-form'];
 
 document.addEventListener('click', ev => {
@@ -116,7 +155,13 @@ document.addEventListener('submit', async ev => {
 });
 
 document.addEventListener('input', ev => {
-  const key = {'course-search': 'search', 'qa-search': 'communitySearch', 'tb-cross-search': 'crossQuery'}[ev.target.id];
+  const key = {
+    'course-search': 'search',
+    'qa-search': 'communitySearch',
+    'tb-cross-search': 'crossQuery',
+    'tb-glossary-search': 'glossaryQuery',
+    'tb-formula-search': 'formulaQuery'
+  }[ev.target.id];
   if (!key) return;
   const {id, value, selectionStart} = ev.target;
   state[key] = value;
@@ -127,13 +172,22 @@ document.addEventListener('input', ev => {
   try { input?.setSelectionRange(selectionStart, selectionStart); } catch { /* trình duyệt không hỗ trợ */ }
 });
 document.addEventListener('compositionend', ev => {
-  if (['course-search', 'qa-search', 'tb-cross-search'].includes(ev.target.id)) ev.target.dispatchEvent(new Event('input', {bubbles: true}));
+  if (['course-search', 'qa-search', 'tb-cross-search', 'tb-glossary-search', 'tb-formula-search'].includes(ev.target.id)) {
+    ev.target.dispatchEvent(new Event('input', {bubbles: true}));
+  }
 });
 
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'tb-search-course') {
     state.crossCourse = el.value || 'all';
+    render();
+  } else if (el.id === 'tb-formula-course') {
+    state.formulaCourse = el.value || 'all';
+    state.formulaTopic = 'all';
+    render();
+  } else if (el.id === 'tb-formula-topic') {
+    state.formulaTopic = el.value || 'all';
     render();
   } else if (el.id === 'tb-compare-node') {
     state.compareNodeId = el.value || '';
