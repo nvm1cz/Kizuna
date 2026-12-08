@@ -4,6 +4,7 @@ import {local, state} from '../core/store.js';
 import {MAX_COMPARE, toggleSelection} from '../core/vinh-compare.js';
 import {addStudyLog, clearSampleLogs, removeStudyLog, seedSampleLogs} from '../core/vinh-analytics.js';
 import {majorOptions, topicOptions} from '../views/helpers.js';
+import {updateSimulation} from '../views/simulations.js';
 import {adminActions, adminSubmits, pickFile} from './admin-flow.js';
 import {authSubmits, enter, saveProfile, setAuthMode, showAuthError, signOut} from './auth-flow.js';
 import {communitySubmits, empathize, loadCommunity} from './community-flow.js';
@@ -155,6 +156,8 @@ document.addEventListener('submit', async ev => {
 });
 
 document.addEventListener('input', ev => {
+  const simulation = ev.target.form;
+  if (simulation?.dataset.simulation) return updateSimulation(simulation);
   const key = {
     'course-search': 'search',
     'qa-search': 'communitySearch',
@@ -170,6 +173,9 @@ document.addEventListener('input', ev => {
   const input = document.getElementById(id);
   input?.focus();
   try { input?.setSelectionRange(selectionStart, selectionStart); } catch { /* trình duyệt không hỗ trợ */ }
+});
+document.addEventListener('reset', ev => {
+  if (ev.target.dataset?.simulation) queueMicrotask(() => updateSimulation(ev.target));
 });
 document.addEventListener('compositionend', ev => {
   if (['course-search', 'qa-search', 'tb-cross-search', 'tb-glossary-search', 'tb-formula-search'].includes(ev.target.id)) {

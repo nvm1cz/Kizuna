@@ -11,6 +11,8 @@ import {formulasPage} from './vinh-formulas.js';
 import {analyticsPage} from './vinh-analytics.js';
 import {studyPlanPage} from './study-plan.js';
 import {materialsPage} from './materials.js';
+import {simulationPage} from './simulations.js';
+import {simulations} from '../core/simulations.js';
 
 const routes = [
   ['search','Tìm kiếm xuyên môn'],
@@ -21,6 +23,7 @@ const routes = [
   ['analytics','Phân tích học tập'],
   ['roadmap','Lộ trình cá nhân'],
   ['plan','Kế hoạch học tập'],
+  ['simulations','Mô phỏng tương tác'],
   ['related','Kiến thức liên môn'],
   ['examples','Ví dụ có hướng dẫn'],
   ['mistakes','Nhật ký lỗi sai'],
@@ -120,6 +123,7 @@ export function teamBPage(){
     analytics:()=>analyticsPage(),
     roadmap:()=>roadmapPage(w),
     plan:()=>studyPlanPage(w.schedule,id==='today',id==='node'?entryId:undefined),
+    simulations:()=>simulationPage(id),
     related:()=>relatedPage(id),
     examples:()=>examplesPage(id),
     mistakes:()=>mistakesPage(w,id,entryId),
@@ -136,7 +140,9 @@ export function teamBPlanLink(id){
 }
 
 export function teamBNodeTools(id){
+  const simulation=simulations.find(item=>item.nodeId===id);
   return '<div class="tb-node-tools"><strong>Công cụ học tập</strong><div class="row">'+
     btn('team-b/compare/'+id,'So sánh tài liệu')+btn('team-b/materials/'+id,'Lọc tài liệu')+btn('team-b/related/'+id,'Kiến thức liên môn')+btn('team-b/examples/'+id,'Ví dụ có hướng dẫn')+btn('team-b/mistakes/'+id,'Ghi lỗi sai')+
+    (simulation?btn('team-b/simulations/'+simulation.id,'Mô phỏng tương tác'):'')+
     teamBPlanLink(id)+'</div></div>';
 }
