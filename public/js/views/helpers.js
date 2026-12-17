@@ -4,8 +4,8 @@ import {ico} from './icons.js';
 
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 
-/** Chỉ cho phép liên kết web; chặn javascript:, data:... */
-export const safeUrl = url => /^https?:\/\//i.test(String(url ?? '')) ? url : '#';
+/** Chỉ cho phép liên kết web, hoặc trang trong chính Hustree (bắt đầu bằng đúng một dấu /). Chặn javascript:, data:, //host... */
+export const safeUrl = url => /^(https?:\/\/|\/(?![/\\]))/i.test(String(url ?? '')) ? url : '#';
 
 export const link = (path, cls, body, extra = '') => `<a class="${cls}" href="#/${esc(path)}" ${extra}>${body}</a>`;
 export const outside = (url, cls, body) => `<a class="${cls}" href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${body}</a>`;

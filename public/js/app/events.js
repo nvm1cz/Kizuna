@@ -39,7 +39,6 @@ const actions = {
   },
   'jump': el => { pinToc(el.dataset.target); scrollTo(el.dataset.target); },
   'skip': (el, ev) => { ev.preventDefault?.(); document.getElementById('main-content')?.focus(); },
-  'qa-filter': el => { state.communityFilter = el.dataset.value; render(); },
   'qa-show-more': () => { state.qaExpanded = !state.qaExpanded; render(); },
   'toggle-answers': el => { toggle(state.expanded, el.dataset.id); render(); },
   'empathy': empathize,
@@ -128,6 +127,12 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'pf-school') {
     const major = document.getElementById('pf-major');
     if (major) { major.innerHTML = majorOptions(el.value); major.disabled = !el.value; }
+  } else if (el.id === 'qa-school') {
+    Object.assign(state, {communitySchool: el.value, communityFilter: 'all'});
+    render();
+  } else if (el.id === 'qa-course') {
+    state.communityFilter = el.value || 'all';
+    render();
   } else if (['cf-school', 'cf-major', 'cf-year'].includes(el.id)) {
     // Đổi trường thì bỏ ngành và năm; đổi ngành thì bỏ năm.
     const f = {...courseFilter()};

@@ -45,7 +45,7 @@
 .course-filter > summary svg:last-child { transform: rotate(90deg); transition: transform .15s; }
 .course-filter[open] > summary { border-color: var(--brand); }
 .course-filter[open] > summary svg:last-child { transform: rotate(-90deg); }
-.filter-menu { left: 0; right: auto; width: min(460px, 100%); padding: 20px; display: grid; gap: 4px; }
+.course-filter .filter-menu { top: calc(100% + 8px); left: 0; right: auto; width: min(460px, 100%); padding: 20px; display: grid; gap: 4px; }
 .filter-menu .row { margin-top: 8px; }
 .filter-menu .btn-primary { margin-left: auto; }
 .course-count { margin: -12px 0 18px; }

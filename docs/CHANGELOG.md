@@ -6,6 +6,9 @@ Chi tiết từng thay đổi xem bằng `git log`. Tài liệu bàn giao cũ (`
 
 - Thêm `10_all_schools.sql`: 46 môn đại cương và cơ sở cho cả 10 trường, khoa (230 Node, có đề tự luyện). Nội dung do AI soạn, mã môn tham khảo, cần nhóm rà lại.
 - Trang chủ thay ba nút Năm / Ngành / Tất cả bằng một ô lọc Trường → Ngành → Năm, mặc định theo hồ sơ; sinh viên ngành nào cũng xem được môn của trường khác. Môn xếp theo năm học rồi mã môn.
+- Thêm `11_demo_exams.sql` (tùy chọn): 3 đề minh họa mỗi kỳ cho các môn chưa có đề, mở trang `/de-mau.html` ghi rõ không phải đề thật. Liên kết đề nhận thêm trang trong Hustree bắt đầu bằng `/`; ô liên kết của đề trong Quản trị đổi sang ô chữ có kiểm tra.
+- Thêm `12_real_exams.sql` (tùy chọn): 63 liên kết đề thi thật (Google Drive, nguồn tailieuhust.com) cho 10 môn đại cương, thay đề minh họa ở các kỳ đó. Đề thi thử, đề minh họa và bộ câu hỏi ôn đều ghi rõ trong tên hoặc mô tả.
+- Trang Hỏi đáp: thay dãy nút của mọi môn bằng hai ô chọn Trường, khoa và Môn học. Mặc định là trường của ngành mình; ô môn ghi số câu hỏi của từng môn.
 
 ## v2.1 (2026-12-17)
 

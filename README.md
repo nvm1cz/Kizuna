@@ -10,7 +10,7 @@ Hustree (HUST + tree) là cây kiến thức cho **sinh viên Đại học Bách
 - **Tài khoản:** đăng ký, đăng nhập bằng email. Lần đầu vào, chọn trường, ngành, năm học để thấy sẵn các môn của mình.
 - **Bản đồ kiến thức:** Node chỉ mở khi mọi Node tiên quyết đã “Đã thông suốt”. Tiến độ đồng bộ giữa các thiết bị.
 - **Trang môn học:** bản đồ kiến thức và ôn thi.
-- **Ô lọc môn:** chọn lần lượt Trường → Ngành → Năm, ô hiện “Trường · Ngành · Năm”. Mặc định theo hồ sơ; chọn trường khác để xem môn của trường đó. Môn xếp theo năm học rồi mã môn.
+- **Ô lọc môn:** chọn lần lượt Trường → Ngành → Năm, ô hiện “Trường • Ngành • Năm”. Mặc định theo hồ sơ; chọn trường khác để xem môn của trường đó. Môn xếp theo năm học rồi mã môn.
 - **Hỏi đáp ẩn danh:** theo từng Node, có phản hồi và lượt đồng cảm.
 - **Đóng góp:** gửi liên kết hoặc PDF/ảnh; được duyệt thì lên Node kèm tên người gửi.
 - **Thông báo:** người dùng nhận khi có phản hồi hoặc tài liệu được duyệt; quản trị viên nhận khi có câu hỏi, tài liệu hoặc báo cáo mới.
@@ -58,6 +58,8 @@ supabase/
   03_seed.sql           nội dung khởi tạo, tự sinh từ seed/
   04_demo.sql           dữ liệu mẫu xem thử; 05_demo_cleanup.sql để xóa
   10_all_schools.sql    môn đại cương và cơ sở của mọi trường, khoa
+  11_demo_exams.sql     đề thi minh họa cho môn chưa có đề (viết tay, mở trang public/de-mau.html)
+  12_real_exams.sql     đề thi thật (liên kết Google Drive) cho 10 môn đại cương
   seed/                 nguồn sinh ra 03, 04, 05, 10 (môn các trường nằm trong seed/more/)
 tests/                  kiểm thử
 scripts/                server xem thử, kiểm tra cú pháp, sinh 03_seed.sql

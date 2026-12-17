@@ -26,7 +26,7 @@ export function focusQuestion() {
   state.focusQuestion = state.route === 'community' ? state.segments[1] || null : null;
   if (!state.focusQuestion) return;
   state.expanded.add(state.focusQuestion);
-  Object.assign(state, {communityFilter: 'all', communitySearch: ''});
+  Object.assign(state, {communityFilter: 'all', communitySearch: '', communitySchool: ''});
 }
 export function showFocusedQuestion() {
   if (state.focusQuestion) requestAnimationFrame(() => document.getElementById('q-' + state.focusQuestion)?.scrollIntoView({block: 'center'}));
@@ -55,7 +55,7 @@ export const communitySubmits = {
     const courseId = getNode(nodeId)?.courseId || String(form.get('courseId') || '');
     await runtime.backend.ask({nodeId, courseId, title: String(form.get('title') || ''), body: String(form.get('body') || '')});
     state.modal = null;
-    if (state.route === 'community') { state.communityFilter = 'all'; state.communitySearch = ''; }
+    if (state.route === 'community') Object.assign(state, {communityFilter: courseId || 'all', communitySearch: '', communitySchool: ''});
     await loadCommunity(true);
     notify('Đã đăng câu hỏi.');
   },

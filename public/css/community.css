@@ -1,7 +1,7 @@
 /* Hỏi đáp */
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px; }
-.pill { padding: 8px 16px; border-radius: 99px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); font-size: .95rem; font-weight: 500; }
-.pill[aria-pressed=true] { background: var(--brand); color: #fff; box-shadow: none; }
+.qa-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 22px; }
+.qa-filters .field { margin: 0; }
+.qa-filters select { background: var(--panel); }
 .q-list { display: grid; gap: 22px; }
 .node .q-list { margin: 18px 0 14px; }
 .question { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px 24px; overflow-wrap: anywhere; }

@@ -16,6 +16,8 @@ Mở **SQL Editor → New query**, chạy **lần lượt từng file**:
 | 3 | [03_seed.sql](../supabase/03_seed.sql) | **Chỉ chạy một lần**: 10 trường/khoa, 68 ngành, 4 môn mẫu |
 | Tùy chọn | [04_demo.sql](../supabase/04_demo.sql) | Dữ liệu mẫu để xem thử; xóa bằng [05_demo_cleanup.sql](../supabase/05_demo_cleanup.sql) |
 | Nên chạy | [10_all_schools.sql](../supabase/10_all_schools.sql) | 46 môn đại cương và cơ sở của cả 10 trường, khoa (230 Node). Chạy sau 03, có hay không có 04 đều được, chạy lại vẫn an toàn |
+| Tùy chọn | [11_demo_exams.sql](../supabase/11_demo_exams.sql) | Thêm 3 đề minh họa mỗi kỳ cho các môn chưa có đề, để xem thử mục “Đề các năm trước”. Chạy sau 10; không đụng môn đã có đề thật; chạy lại vẫn an toàn. Cuối file có khối xóa đề minh họa |
+| Tùy chọn | [12_real_exams.sql](../supabase/12_real_exams.sql) | Gắn đề thi thật cho 10 môn đại cương (Giải tích 1/2/3, Đại số, XSTK, Vật lý 1/2, Hóa, Triết, Tin học đại cương): liên kết Google Drive công khai lấy từ tailieuhust.com, đối chiếu 2026-12-17. Chạy sau 04 và 10 (và 11 nếu có); chỉ thay kỳ đang trống hoặc chỉ có đề minh họa, giữ đề admin đã nhập và Đề tự luyện; chạy lại vẫn an toàn. Triết học chưa có đề thật nên chỉ có đề cương và bộ trắc nghiệm ôn |
 
 Nếu Supabase cảnh báo về `drop policy`, `drop trigger` hay `drop`..., chọn chạy tiếp: các lệnh này chỉ thay policy và trigger của Hustree, không xóa dữ liệu.
 

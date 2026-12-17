@@ -18,7 +18,7 @@ const yearsOf = majorId => [...new Set(courses.flatMap(c => c.majors.filter(m =>
 
 function filterLabel({school, major, year}) {
   if (!school) return 'Tất cả môn học';
-  return [schools.find(s => s.id === school)?.name, getMajor(major)?.name, year && `Năm ${year}`].filter(Boolean).join(' - ');
+  return [schools.find(s => s.id === school)?.name, getMajor(major)?.name, year && `Năm ${year}`].filter(Boolean).join(' • ');
 }
 
 /** Môn theo bộ lọc, xếp theo năm học rồi đến mã môn. */

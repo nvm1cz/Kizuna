@@ -1,6 +1,6 @@
 /** Mô tả biểu mẫu của từng loại nội dung. editor.js dựa vào đây để dựng và đọc biểu mẫu. */
 import {exams, getCourse, getNode, majors, nodesOf, stages} from '../../core/catalog.js';
-import {YEARS} from '../helpers.js';
+import {safeUrl, YEARS} from '../helpers.js';
 
 const text = (key, label, extra = {}) => ({key, label, type: 'text', max: 200, ...extra});
 const area = (key, label, extra = {}) => ({key, label, type: 'area', max: 4000, ...extra});
@@ -48,9 +48,14 @@ export const SPECS = {
     title: (isNew, key) => key === 'mid' ? 'Ôn thi giữa kỳ' : 'Ôn thi cuối kỳ',
     load: (key, courseId) => { const e = exams[courseId]?.[key]; return structuredClone({papers: [], note: '', ...e, practice: {title: 'Đề tự luyện', time: '60 phút', questions: [], ...e?.practice}}); },
     fields: courseId => [
-      list('papers', 'Đề các năm trước', 'Thêm đề', [text('title', 'Tên đề', {required: true}), text('detail', 'Mô tả ngắn'), url('url', 'Liên kết')]), area('note', 'Lưu ý về các đề', {max: 600}),
+      list('papers', 'Đề các năm trước', 'Thêm đề', [text('title', 'Tên đề', {required: true}), text('detail', 'Mô tả ngắn'), text('url', 'Liên kết', {max: 1000, hint: 'Liên kết https://…, hoặc trang trong Hustree bắt đầu bằng / (ví dụ đề minh họa /de-mau.html…).'})]), area('note', 'Lưu ý về các đề', {max: 600}),
       {key: 'practice', label: 'Đề tự luyện', type: 'group', item: [text('title', 'Tên đề'), text('time', 'Thời gian', {max: 40}), list('questions', 'Câu hỏi', 'Thêm câu', [area('q', 'Câu hỏi', {required: true}), area('a', 'Đáp án', {required: true}), pick('node', 'Node liên quan', nodeChoices(courseId), {blank: 'Không gắn Node'})])]}
     ],
+    // Ô liên kết là ô chữ để nhận cả đề minh họa /de-mau.html…; kiểm tra lại bằng safeUrl trước khi lưu.
+    check: data => {
+      const bad = data.papers.find(p => p.url && safeUrl(p.url) === '#');
+      if (bad) throw Error(`Liên kết của đề “${bad.title}” phải bắt đầu bằng https:// hoặc /.`);
+    },
     save: (data, {key, courseId}) => ['saveItem', 'exam', courseId, key, data]
   }
 };
