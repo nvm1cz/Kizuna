@@ -15,6 +15,7 @@ Mở **SQL Editor → New query**, chạy **lần lượt từng file**:
 | 2 | [02_hustree.sql](../supabase/02_hustree.sql) | Chạy lại vẫn an toàn |
 | 3 | [03_seed.sql](../supabase/03_seed.sql) | **Chỉ chạy một lần**: 10 trường/khoa, 68 ngành, 4 môn mẫu |
 | Tùy chọn | [04_demo.sql](../supabase/04_demo.sql) | Dữ liệu mẫu để xem thử; xóa bằng [05_demo_cleanup.sql](../supabase/05_demo_cleanup.sql) |
+| Nên chạy | [10_all_schools.sql](../supabase/10_all_schools.sql) | 46 môn đại cương và cơ sở của cả 10 trường, khoa (230 Node). Chạy sau 03, có hay không có 04 đều được, chạy lại vẫn an toàn |
 
 Nếu Supabase cảnh báo về `drop policy`, `drop trigger` hay `drop`..., chọn chạy tiếp: các lệnh này chỉ thay policy và trigger của Hustree, không xóa dữ liệu.
 

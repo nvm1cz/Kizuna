@@ -2,6 +2,11 @@
 
 Chi tiết từng thay đổi xem bằng `git log`. Tài liệu bàn giao cũ (`MVP_HANDOFF.md`) còn trong Git ở commit `3e7088e`.
 
+## v2.2 (2026-12-17)
+
+- Thêm `10_all_schools.sql`: 46 môn đại cương và cơ sở cho cả 10 trường, khoa (230 Node, có đề tự luyện). Nội dung do AI soạn, mã môn tham khảo, cần nhóm rà lại.
+- Trang chủ thay ba nút Năm / Ngành / Tất cả bằng một ô lọc Trường → Ngành → Năm, mặc định theo hồ sơ; sinh viên ngành nào cũng xem được môn của trường khác. Môn xếp theo năm học rồi mã môn.
+
 ## v2.1 (2026-12-17)
 
 - Trang môn học chỉ còn **Bản đồ kiến thức** và **Ôn thi**; bỏ mục Bài tập lớn, Giảng viên ở cả trang môn và trang quản trị. Dữ liệu cũ trong database giữ nguyên.

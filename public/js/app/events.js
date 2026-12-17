@@ -2,6 +2,7 @@
 import {getNode} from '../core/catalog.js';
 import {local, state} from '../core/store.js';
 import {majorOptions, topicOptions} from '../views/helpers.js';
+import {courseFilter} from '../views/home.js';
 import {adminActions, adminSubmits, pickFile} from './admin-flow.js';
 import {authSubmits, enter, saveProfile, setAuthMode, showAuthError, signOut} from './auth-flow.js';
 import {communitySubmits, empathize, loadCommunity} from './community-flow.js';
@@ -38,7 +39,6 @@ const actions = {
   },
   'jump': el => { pinToc(el.dataset.target); scrollTo(el.dataset.target); },
   'skip': (el, ev) => { ev.preventDefault?.(); document.getElementById('main-content')?.focus(); },
-  'reset-courses': () => { state.search = ''; render(); },
   'qa-filter': el => { state.communityFilter = el.dataset.value; render(); },
   'qa-show-more': () => { state.qaExpanded = !state.qaExpanded; render(); },
   'toggle-answers': el => { toggle(state.expanded, el.dataset.id); render(); },
@@ -62,7 +62,9 @@ const actions = {
   },
   'retry-account': () => enter(state.user),
   'sign-out': signOut,
-  'course-scope': el => { state.courseScope = el.dataset.scope; render(); },
+  'filter-mine': () => setFilter(null),
+  'filter-all': () => { state.search = ''; setFilter({school: '', major: '', year: ''}); },
+  'filter-close': () => { state.filterOpen = false; render(); document.querySelector('.course-filter summary')?.focus(); },
   'open-file': el => openFile(el.dataset.path),
   'open-notice': el => openNotice(el.dataset.id, el.dataset.link),
   'read-all': readAll,
@@ -73,7 +75,11 @@ const submits = {'profile-form': saveProfile, ...communitySubmits, ...contribute
 const NEEDS_COMMUNITY = ['ask-form', 'reply-form', 'report-form'];
 
 document.addEventListener('click', ev => {
-  for (const menu of document.querySelectorAll('.account[open],.bell[open]')) if (!menu.contains(ev.target) || ev.target.closest('a')) menu.removeAttribute('open');
+  for (const menu of document.querySelectorAll('.account[open],.bell[open],.course-filter[open]')) if (!menu.contains(ev.target) || ev.target.closest('a')) menu.removeAttribute('open');
+  // Nhớ ô lọc môn đang mở hay đóng, để vẽ lại trang không làm ô tự đóng.
+  const filter = ev.target.closest?.('.course-filter');
+  if (!filter) state.filterOpen = false;
+  else if (ev.target.closest('summary')) state.filterOpen = !filter.open;
   const el = ev.target.closest('[data-action]');
   if (el) actions[el.dataset.action]?.(el, ev);
 });
@@ -122,6 +128,13 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'pf-school') {
     const major = document.getElementById('pf-major');
     if (major) { major.innerHTML = majorOptions(el.value); major.disabled = !el.value; }
+  } else if (['cf-school', 'cf-major', 'cf-year'].includes(el.id)) {
+    // Đổi trường thì bỏ ngành và năm; đổi ngành thì bỏ năm.
+    const f = {...courseFilter()};
+    if (el.id === 'cf-school') Object.assign(f, {school: el.value, major: '', year: ''});
+    if (el.id === 'cf-major') Object.assign(f, {major: el.value, year: ''});
+    if (el.id === 'cf-year') f.year = el.value;
+    setFilter(f, el.id);
   } else if ('dropzone' in el.dataset) {
     showPicked(el);
   } else if (el.dataset.filePath) {
@@ -131,7 +144,8 @@ document.addEventListener('change', ev => {
 
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
-  for (const menu of document.querySelectorAll('.account[open],.bell[open]')) menu.removeAttribute('open');
+  for (const menu of document.querySelectorAll('.account[open],.bell[open],.course-filter[open]')) menu.removeAttribute('open');
+  state.filterOpen = false;
   if (state.modal) closeModal();
 });
 for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
@@ -153,3 +167,11 @@ window.addEventListener('hashchange', () => {
 });
 window.addEventListener('online', () => runtime.sync?.flush().catch(() => {}));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') runtime.sync?.flush().catch(() => {}); });
+
+/** Đổi bộ lọc môn ở trang chủ, giữ ô lọc mở và trả lại con trỏ vào ô vừa chọn. */
+function setFilter(filter, focusId = null) {
+  state.courseFilter = filter;
+  state.filterOpen = Boolean(focusId);
+  render();
+  if (focusId) document.getElementById(focusId)?.focus();
+}

@@ -30,3 +30,7 @@ export const majorsOf = schoolId => majors.filter(m => m.schoolId === schoolId);
 /** Môn của một ngành; truyền year để lọc đúng năm học. */
 export const coursesFor = (majorId, year = null) =>
   courses.filter(c => c.majors.some(m => m.major === majorId && (year === null || m.year === year)));
+
+/** Môn có ít nhất một ngành thuộc trường, khoa này. Môn đại cương thuộc nhiều trường. */
+export const coursesOfSchool = schoolId =>
+  courses.filter(c => c.majors.some(m => getMajor(m.major)?.schoolId === schoolId));

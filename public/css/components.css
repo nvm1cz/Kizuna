@@ -36,6 +36,19 @@
 .searchbox { display: flex; align-items: center; gap: 10px; width: 300px; max-width: 100%; padding: 0 16px; border-radius: var(--r-s); background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
 .searchbox:focus-within { border-color: var(--brand); }
 .searchbox.wide { width: 100%; }
+/* Ô lọc môn: Trường → Ngành → Năm */
+.course-filter { position: relative; flex: 1 1 480px; min-width: 0; }
+.course-filter > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 11px 16px; border-radius: var(--r-s); background: var(--panel); border: 1px solid var(--line); color: var(--muted); cursor: pointer; }
+.course-filter > summary::-webkit-details-marker { display: none; }
+.course-filter > summary span { flex: 1; min-width: 0; color: var(--ink); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.course-filter > summary svg { flex: none; }
+.course-filter > summary svg:last-child { transform: rotate(90deg); transition: transform .15s; }
+.course-filter[open] > summary { border-color: var(--brand); }
+.course-filter[open] > summary svg:last-child { transform: rotate(-90deg); }
+.filter-menu { left: 0; right: auto; width: min(460px, 100%); padding: 20px; display: grid; gap: 4px; }
+.filter-menu .row { margin-top: 8px; }
+.filter-menu .btn-primary { margin-left: auto; }
+.course-count { margin: -12px 0 18px; }
 .searchbox input { flex: 1; min-width: 0; height: 48px; border: 0; outline: 0; background: none; color: var(--ink); }
 .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
 .empty { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; text-align: center; color: var(--muted); background: var(--panel); border: 1px dashed #cdd2e6; border-radius: var(--r); }

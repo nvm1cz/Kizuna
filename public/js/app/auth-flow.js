@@ -92,7 +92,7 @@ export async function saveProfile(form) {
   const major = String(form.get('major') || ''), year = Number(form.get('year')), name = String(form.get('name') || '').trim();
   await runtime.backend.saveProfile({name, major, year});
   state.me = await runtime.backend.me();
-  state.courseScope = 'year';
+  state.courseFilter = null; // về đúng trường, ngành, năm vừa chọn
   if (state.phase !== 'onboarding') {
     location.hash = '#/home';
     return notify('Đã lưu hồ sơ.');

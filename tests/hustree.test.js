@@ -23,17 +23,23 @@ test('chọn ngành lần đầu, môn theo năm, đóng góp, thông báo và q
   await submit('profile-form', {major: 'IT1', year: '3', name: ' An '});
   assert.deepEqual(backend.calls.find(c => c[0] === 'saveProfile')[1], {name: 'An', major: 'IT1', year: 3});
 
-  // Môn đúng ngành, đúng năm; chuyển phạm vi; tìm kiếm quét tất cả.
+  // Ô lọc mặc định theo hồ sơ: trường, ngành, năm; bỏ năm thì thấy cả ngành; xem tất cả.
   const cards = () => [...app.innerHTML.matchAll(/course-code">(\w+)/g)].map(m => m[1]).sort();
+  const pick = (id, value) => env.handlers.change({target: {id, value, dataset: {}}});
   assert.deepEqual(cards(), ['IT3190']);
-  click({action: 'course-scope', scope: 'major'});
+  assert.match(app.innerHTML, /<span>Trường Công nghệ Thông tin và Truyền thông · CNTT: Khoa học Máy tính · Năm 3<\/span>/);
+  pick('cf-year', '');
   assert.deepEqual(cards(), ['IT3190', 'IT4062', 'IT4409', 'IT4735']);
+  assert.match(app.innerHTML, /course-filter" open/, 'ô lọc vẫn mở sau khi chọn');
+  assert.ok(app.innerHTML.indexOf('IT3190') < app.innerHTML.indexOf('IT4062'), 'xếp theo năm học: năm 3 trước năm 4');
   backend.profile.majorId = 'EM1';
   await submit('profile-form', {major: 'EM1', year: '1', name: 'An'});
   go('#/home');
-  assert.match(app.innerHTML, /Chưa có môn cho lựa chọn này/);
-  click({action: 'course-scope', scope: 'all'});
+  assert.match(app.innerHTML, /Không tìm thấy môn phù hợp/);
+  assert.match(app.innerHTML, /Trường Kinh tế · Quản lý năng lượng · Năm 1/, 'lưu hồ sơ thì ô lọc theo hồ sơ mới');
+  click({action: 'filter-all'});
   assert.equal(cards().length, 4);
+  assert.match(app.innerHTML, /<span>Tất cả môn học<\/span>/);
 
   // Người thường không vào được trang quản trị.
   assert.doesNotMatch(app.innerHTML, /Quản trị/);

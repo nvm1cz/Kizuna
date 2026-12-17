@@ -44,7 +44,7 @@ export const state = {
   route: 'home', segments: [],
   search: '', communitySearch: '', communityFilter: 'all',
   modal: null, expanded: new Set(), flashIndex: {}, examTerm: 'mid', openAnswers: new Set(), qaExpanded: false,
-  courseScope: 'year', focusQuestion: null,
+  courseFilter: null, filterOpen: false, focusQuestion: null,
   contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices(),
   qa: emptyCommunity(), qaError: false, busy: false
 };
@@ -56,7 +56,7 @@ export function resetView() {
   Object.assign(state, {
     search: '', communitySearch: '', communityFilter: 'all', modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
-    me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices()
+    me: null, courseFilter: null, filterOpen: false, focusQuestion: null, contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices()
   });
 }
 
