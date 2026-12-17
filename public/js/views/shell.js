@@ -1,11 +1,9 @@
 /** Khung trang: thanh trên cùng, thông báo, menu tài khoản. */
 import {isAdmin, state} from '../core/store.js';
-import {rankOf} from '../core/ranks.js';
 import {brand} from './brand.js';
 import {esc, link, timeAgo} from './helpers.js';
 import {ico} from './icons.js';
 import {modal} from './modal.js';
-import {layoutClass, onRankingTab, rankingAside} from './ranking.js';
 
 const NAV = [['home', 'compass', 'Môn học'], ['community', 'message', 'Hỏi đáp'], ['contribute', 'gift', 'Đóng góp']];
 const activeNav = () => ['home', 'courses', 'my', 'course', 'node'].includes(state.route) ? 'home' : state.route;
@@ -22,7 +20,7 @@ export function bell(open = false) {
 function accountMenu() {
   const {email = ''} = state.user || {}, me = state.me || {}, name = me.displayName || email;
   return `<details class="account"><summary aria-label="Tài khoản"><span class="account-dot" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase() || '?')}</span></summary>
-    <div class="menu account-menu"><p><strong>${esc(name)}</strong>${isAdmin() ? '<span class="tag">Quản trị viên</span>' : `<span class="tag tag-ok">${rankOf(me.points || 0)}</span>`}<span>${esc(email)}</span></p>
+    <div class="menu account-menu"><p><strong>${esc(name)}</strong>${isAdmin() ? '<span class="tag">Quản trị viên</span>' : ''}<span>${esc(email)}</span></p>
     ${link('profile', 'menu-item', `${ico('user', 18)} Hồ sơ học tập`)}${link('help', 'menu-item', `${ico('help', 18)} Trợ giúp và góp ý`)}
     <button type="button" class="menu-item" data-action="sign-out">${ico('logout', 18)} Đăng xuất</button></div></details>`;
 }
@@ -36,5 +34,5 @@ export function shell(body) {
     ${link('home', 'brand', brand, 'aria-label="Hustree, về trang môn học"')}
     <nav class="nav" aria-label="Điều hướng chính">${items}</nav><div class="topbar-tools">${bell()}${accountMenu()}</div>
   </div></header>
-  <div class="${layoutClass()}"><main class="content" id="main-content" tabindex="-1">${body}</main>${onRankingTab() ? '' : rankingAside()}</div>${modal()}`;
+  <div class="layout"><main class="content" id="main-content" tabindex="-1">${body}</main></div>${modal()}`;
 }

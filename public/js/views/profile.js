@@ -10,7 +10,7 @@ function profileForm(submit) {
     <div class="field"><label for="pf-school">Trường, khoa</label><select id="pf-school" name="school" required>${schoolOptions(schoolId)}</select></div>
     <div class="field"><label for="pf-major">Ngành</label><select id="pf-major" name="major" required ${schoolId ? '' : 'disabled'}>${majorOptions(schoolId, me.majorId)}</select></div>
     <div class="field"><label for="pf-year">Năm học</label><select id="pf-year" name="year" required>${options(YEARS, me.studyYear, 'Chọn năm')}</select></div>
-    <div class="field"><label for="pf-name">Tên hiển thị</label><input id="pf-name" name="name" required minlength="2" maxlength="40" autocomplete="nickname" value="${esc(me.displayName)}"><small>Hiện ở bảng xếp hạng và tài liệu bạn đóng góp. Hỏi đáp vẫn ẩn danh.</small></div>
+    <div class="field"><label for="pf-name">Tên hiển thị</label><input id="pf-name" name="name" required minlength="2" maxlength="40" autocomplete="nickname" value="${esc(me.displayName)}"><small>Hiện cạnh tài liệu bạn đóng góp. Hỏi đáp vẫn ẩn danh.</small></div>
     <button type="submit" class="btn btn-primary btn-block">${submit}</button></form>`;
 }
 

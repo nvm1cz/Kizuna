@@ -13,6 +13,7 @@ import {onboardingPage, profilePage} from '../views/profile.js';
 import {shell} from '../views/shell.js';
 import {failedPage, notFound, setupPage, splash} from '../views/system.js';
 import {drawEdges} from './map-edges.js';
+import {markToc} from './toc-spy.js';
 
 const APP = document.getElementById('app');
 
@@ -33,7 +34,8 @@ export function render(keepScroll = true) {
   const page = {in: () => shell(currentPage()), out: authPage, recovery: authPage, setup: setupPage, failed: failedPage, onboarding: onboardingPage}[state.phase] || splash;
   APP.innerHTML = page();
   document.body.style.overflow = state.modal ? 'hidden' : '';
-  requestAnimationFrame(() => { drawEdges(); if (keepScroll) window.scrollTo(0, top); });
+  markToc();
+  requestAnimationFrame(() => { drawEdges(); if (keepScroll) window.scrollTo(0, top); markToc(); });
 }
 
 export function notify(text, bad = false) {

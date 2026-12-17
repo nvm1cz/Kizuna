@@ -33,14 +33,6 @@ export function persist() {
 }
 
 const emptyContribute = () => ({mine: null});
-const COLLAPSE_KEY = 'hustree-ranking-collapsed';
-const emptyBoard = () => ({period: 'month', list: null, collapsed: read(COLLAPSE_KEY) === true});
-
-/** Nhớ trên máy này người dùng đã thu gọn bảng xếp hạng hay chưa. */
-export function setCollapsed(collapsed) {
-  state.board.collapsed = collapsed;
-  try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed)); } catch { /* chế độ riêng tư */ }
-}
 const emptyAdmin = () => ({pending: null, reports: null, users: null, rejecting: null, draft: null});
 const emptyNotices = () => ({unread: 0, items: []});
 const emptyCommunity = () => ({questions: [], replies: [], nodeCounts: {}, myEmpathy: []});
@@ -53,7 +45,7 @@ export const state = {
   search: '', communitySearch: '', communityFilter: 'all',
   modal: null, expanded: new Set(), flashIndex: {}, examTerm: 'mid', openAnswers: new Set(), qaExpanded: false,
   courseScope: 'year', focusQuestion: null,
-  contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices(),
+  contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices(),
   qa: emptyCommunity(), qaError: false, busy: false
 };
 
@@ -64,7 +56,7 @@ export function resetView() {
   Object.assign(state, {
     search: '', communitySearch: '', communityFilter: 'all', modal: null, expanded: new Set(), flashIndex: {},
     examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
-    me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), board: emptyBoard(), admin: emptyAdmin(), notices: emptyNotices()
+    me: null, courseScope: 'year', focusQuestion: null, contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices()
   });
 }
 

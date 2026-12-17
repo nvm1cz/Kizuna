@@ -1,7 +1,7 @@
 /** Trang Trợ giúp và góp ý. */
 export const helpPage = () => `<div class="narrow stack"><h1>Trợ giúp và góp ý</h1>
   <div class="panel"><h2>Cách mở khóa chủ đề</h2><p>Khi bạn chọn “Đã thông suốt” cho tất cả chủ đề học trước, chủ đề tiếp theo sẽ mở. Nếu đổi lại trạng thái, các chủ đề phía sau tạm khóa, tiến độ đã lưu vẫn còn.</p></div>
-  <div class="panel"><h2>Đóng góp tài liệu</h2><p>Bạn gửi liên kết hoặc tệp, quản trị viên xem rồi đăng vào chủ đề. Mỗi tài liệu được đăng cộng 10 điểm danh hiệu.</p></div>
+  <div class="panel"><h2>Đóng góp tài liệu</h2><p>Bạn gửi liên kết hoặc tệp, quản trị viên xem rồi đăng vào chủ đề. Tài liệu được đăng sẽ hiện kèm tên bạn.</p></div>
   <div class="panel"><h2>Ẩn danh đến đâu?</h2><p>Câu hỏi và phản hồi hiện dưới biệt danh ngẫu nhiên, người dùng khác không biết ai đã gửi. Quản trị viên có thể tra tài khoản khi cần xử lý vi phạm. Nội dung chưa được kiểm duyệt trước khi hiện, vì vậy đừng gửi thông tin cá nhân nhạy cảm.</p></div>
   <div class="panel"><h2>Nội dung lấy từ đâu?</h2><p>Tài liệu và đề thi là nguồn công khai hoặc do sinh viên đóng góp, chưa được giảng viên hay HUST xác nhận. Mục gắn nhãn “Dữ liệu mẫu” là hư cấu để minh họa.</p></div>
   <div class="panel"><h2>Góp ý cho Hustree</h2><form id="feedback-form"><div class="field"><label for="feedback-rating">Trải nghiệm của bạn</label><select id="feedback-rating" name="rating" required><option value="">Chọn một mức</option><option value="dễ dùng">Dễ dùng</option><option value="bình thường">Bình thường</option><option value="khó dùng">Khó dùng</option></select></div>

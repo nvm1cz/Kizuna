@@ -9,17 +9,16 @@ Hustree (HUST + tree) là cây kiến thức cho **sinh viên Đại học Bách
 
 - **Tài khoản:** đăng ký, đăng nhập bằng email. Lần đầu vào, chọn trường, ngành, năm học để thấy sẵn các môn của mình.
 - **Bản đồ kiến thức:** Node chỉ mở khi mọi Node tiên quyết đã “Đã thông suốt”. Tiến độ đồng bộ giữa các thiết bị.
-- **Trang môn học:** bản đồ, bài tập lớn, giảng viên và cách chấm, ôn thi.
+- **Trang môn học:** bản đồ kiến thức và ôn thi.
 - **Hỏi đáp ẩn danh:** theo từng Node, có phản hồi và lượt đồng cảm.
-- **Đóng góp:** gửi liên kết hoặc PDF/ảnh; được duyệt thì lên Node kèm tên người gửi. Mỗi tài liệu 10 điểm, có danh hiệu (Hạt giống, Mầm, Chồi, Cây, Cổ thụ) và bảng xếp hạng.
+- **Đóng góp:** gửi liên kết hoặc PDF/ảnh; được duyệt thì lên Node kèm tên người gửi.
 - **Thông báo:** người dùng nhận khi có phản hồi hoặc tài liệu được duyệt; quản trị viên nhận khi có câu hỏi, tài liệu hoặc báo cáo mới.
-- **Quản trị:** duyệt tài liệu, thêm và sửa môn, Node, giảng viên, bài tập lớn, đề thi; xử lý báo cáo; cấp quyền.
+- **Quản trị:** duyệt tài liệu, thêm và sửa môn, Node, đề thi; xử lý báo cáo; cấp quyền.
 
 Hai vai trò: **user** và **admin**. Quyền được kiểm tra trong database, không chỉ ở giao diện.
 
 ## Quy ước nội dung
 
-- Giảng viên loại “Thông tin thật, có nguồn”: chỉ ghi điều có căn cứ. Loại “Dữ liệu mẫu” là hư cấu, giao diện gắn nhãn rõ.
 - Đề các năm trước chỉ dẫn link công khai, không sao chép nội dung.
 - Nguồn do sinh viên chọn, chưa được HUST hay giảng viên xác nhận.
 
@@ -67,9 +66,8 @@ docs/                   hướng dẫn Supabase, lịch sử phiên bản
 
 | Việc | Cách làm |
 |---|---|
-| Thêm, sửa môn, Node, giảng viên, đề thi | Đăng nhập admin → **Quản trị → Nội dung** |
+| Thêm, sửa môn, Node, đề thi | Đăng nhập admin → **Quản trị → Nội dung** |
 | Đổi ô nhập của trang quản trị | `public/js/views/admin/specs.js` |
-| Đổi điểm và danh hiệu | `public/js/core/ranks.js` và hàm `get_me`, `leaderboard` trong `02_hustree.sql` |
 | Sửa giao diện một trang | `public/js/views/` và `public/css/` |
 | Sửa logo, tên | `public/js/views/brand.js`, `public/favicon.svg` |
 | Sửa database | file trong `supabase/`, rồi chạy lại trên Supabase |
@@ -86,5 +84,5 @@ Thứ tự phụ thuộc: `app → views → core`. `services` không dùng `vie
 
 1. Đăng ký tài khoản, chọn ngành, mở một môn, bấm thử một Node đang khóa.
 2. Học Node đầu tiên, chọn **Đã thông suốt**, xem các Node vừa mở.
-3. Xem mục Giảng viên, rồi làm một câu trong Ôn thi.
+3. Làm một câu trong Ôn thi.
 4. Đặt một câu hỏi ẩn danh, gửi một tài liệu và xem thông báo.

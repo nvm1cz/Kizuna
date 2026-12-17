@@ -1,5 +1,5 @@
 /** Mô tả biểu mẫu của từng loại nội dung. editor.js dựa vào đây để dựng và đọc biểu mẫu. */
-import {exams, getCourse, getNode, guides, lecturers, majors, nodesOf, stages} from '../../core/catalog.js';
+import {exams, getCourse, getNode, majors, nodesOf, stages} from '../../core/catalog.js';
 import {YEARS} from '../helpers.js';
 
 const text = (key, label, extra = {}) => ({key, label, type: 'text', max: 200, ...extra});
@@ -43,33 +43,6 @@ export const SPECS = {
       list('resources', 'Tài liệu (mục đầu tiên là tài liệu nên đọc trước)', 'Thêm tài liệu', [text('title', 'Tên', {required: true, max: 160}), {key: 'source', label: 'Liên kết hoặc tệp', type: 'source'}])
     ],
     save: data => ['saveNode', data]
-  },
-  lecturer: {
-    title: isNew => isNew ? 'Thêm giảng viên' : 'Sửa giảng viên',
-    load: (key, courseId) => structuredClone((lecturers[courseId] || []).find(l => l.id === key) || {kind: 'public', name: '', role: '', grading: [], sources: []}),
-    fields: () => [
-      text('name', 'Tên giảng viên', {required: true, max: 80}), text('role', 'Lớp, học phần', {max: 120}),
-      pick('kind', 'Loại dữ liệu', () => [['public', 'Thông tin thật, có nguồn'], ['sample', 'Dữ liệu mẫu, hư cấu']]), text('asOf', 'Thời điểm thông tin', {hint: 'Ví dụ: Kỳ 2026.1'}),
-      area('style', 'Tính cách', {max: 500, hint: 'Chỉ ghi điều có căn cứ, tôn trọng người được nhắc tới.'}), area('attendance', 'Điểm danh', {max: 500}), area('homework', 'Bài tập', {max: 500}), area('rules', 'Lưu ý', {max: 500}),
-      list('grading', 'Thành phần điểm (tổng 100%)', 'Thêm thành phần', [text('label', 'Tên', {required: true, max: 60}), {key: 'weight', label: 'Phần trăm', type: 'number', min: 1, max: 100, required: true}]),
-      area('gradingNote', 'Ghi chú cách chấm', {max: 600}), list('sources', 'Nguồn', 'Thêm nguồn', [text('title', 'Tên nguồn', {required: true}), url('url', 'Liên kết')])
-    ],
-    check: data => {
-      const total = data.grading.reduce((sum, g) => sum + g.weight, 0);
-      if (data.grading.length && total !== 100) throw Error(`Tổng phần trăm đang là ${total}, cần đúng 100.`);
-    },
-    save: (data, {key, courseId}) => ['saveItem', 'lecturer', courseId, key || '', data]
-  },
-  guide: {
-    title: () => 'Bài tập lớn',
-    load: (key, courseId) => structuredClone({scenario: '', outcome: '', project: [], deliverables: [], ...guides[courseId], reference: {title: '', description: '', links: [], ...guides[courseId]?.reference}}),
-    fields: courseId => [
-      text('scenario', 'Đề bài', {required: true, max: 300}), area('outcome', 'Kết quả cần đạt', {max: 1000}),
-      list('project', 'Các bước', 'Thêm bước', [text('title', 'Tên bước', {required: true}), area('detail', 'Cách làm', {max: 1500}), text('output', 'Kết quả', {max: 300}), pick('node', 'Node liên quan', nodeChoices(courseId), {blank: 'Không gắn Node'})]),
-      {key: 'deliverables', label: 'Cần kiểm tra trước khi nộp (mỗi dòng một mục)', type: 'lines'},
-      {key: 'reference', label: 'Tham khảo', type: 'group', item: [text('title', 'Tiêu đề'), area('description', 'Mô tả', {max: 600}), list('links', 'Liên kết', 'Thêm liên kết', [text('title', 'Tên', {required: true}), url('url', 'Liên kết')])]}
-    ],
-    save: (data, {courseId}) => ['saveItem', 'guide', courseId, '', data]
   },
   exam: {
     title: (isNew, key) => key === 'mid' ? 'Ôn thi giữa kỳ' : 'Ôn thi cuối kỳ',

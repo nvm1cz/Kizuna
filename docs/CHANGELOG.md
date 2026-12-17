@@ -2,6 +2,11 @@
 
 Chi tiết từng thay đổi xem bằng `git log`. Tài liệu bàn giao cũ (`MVP_HANDOFF.md`) còn trong Git ở commit `3e7088e`.
 
+## v2.1 (2026-12-17)
+
+- Trang môn học chỉ còn **Bản đồ kiến thức** và **Ôn thi**; bỏ mục Bài tập lớn, Giảng viên ở cả trang môn và trang quản trị. Dữ liệu cũ trong database giữ nguyên.
+- Bỏ điểm, danh hiệu và bảng xếp hạng. Tài liệu được duyệt vẫn hiện kèm tên người gửi.
+
 ## v2.0 (2026-11-25)
 
 - Đổi tên Kizuna thành **Hustree**, logo cây kiến thức.

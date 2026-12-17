@@ -119,7 +119,6 @@ export function createBackend(client, home) {
     },
     submitContribution: c => rpc('submit_contribution', {p_node_id: c.nodeId, p_title: c.title, p_note: c.note, p_url: c.url || null, p_file_path: c.filePath || null}),
     myContributions: () => rpc('my_contributions'),
-    leaderboard: period => rpc('leaderboard', {p_period: period}),
 
     pending: () => rpc('admin_pending'),
     reports: () => rpc('admin_reports'),

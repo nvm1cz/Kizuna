@@ -2,7 +2,6 @@
 import {state} from '../core/store.js';
 import {bell} from '../views/shell.js';
 import {loadCommunity} from './community-flow.js';
-import {loadRanking} from './ranking-flow.js';
 import {notify} from './render.js';
 import {runtime} from './runtime.js';
 
@@ -26,7 +25,7 @@ export async function loadNotices() {
 }
 
 export function startNoticePolling() {
-  const tick = () => { if (state.phase === 'in' && document.visibilityState !== 'hidden') { loadNotices(); loadRanking(); } };
+  const tick = () => { if (state.phase === 'in' && document.visibilityState !== 'hidden') loadNotices(); };
   setInterval(tick, EVERY)?.unref?.();
   window.addEventListener('focus', tick);
 }

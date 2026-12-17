@@ -2,18 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {boot, user} from './helpers.js';
 
-test('trang môn học, giảng viên, ôn thi và Node hiển thị đúng phần', async () => {
+test('trang môn học chỉ có bản đồ và ôn thi, Node hiển thị đúng phần', async () => {
   const {app, go, click} = await boot('#/course/network', {user});
-  for (const tab of ['Bản đồ kiến thức', 'Bài tập lớn', 'Giảng viên', 'Ôn thi']) assert.ok(app.innerHTML.includes(`>${tab}</a>`), tab);
-  assert.doesNotMatch(app.innerHTML, /Giảng viên & chấm điểm|Của tôi/);
+  for (const tab of ['Bản đồ kiến thức', 'Ôn thi']) assert.ok(app.innerHTML.includes(`>${tab}</a>`), tab);
+  assert.doesNotMatch(app.innerHTML, />Bài tập lớn<|>Giảng viên<|Của tôi/);
   assert.doesNotMatch(app.innerHTML, />Kiểm tra</);
 
-  go('#/course/network/project');
-  assert.match(app.innerHTML, /Xây dựng một chatroom TCP/);
-
   go('#/course/network/lecturers');
-  for (const label of ['Cách chấm điểm', 'Tính cách', 'Điểm danh', 'Dữ liệu mẫu', 'Bùi Trọng Tùng']) assert.ok(app.innerHTML.includes(label), label);
-  assert.doesNotMatch(app.innerHTML, /<form|lecturer-review/, 'người dùng không nhập review');
+  assert.match(app.innerHTML, /class="map-track"/, 'đường dẫn cũ quay về bản đồ');
+  assert.doesNotMatch(app.innerHTML, /Bùi Trọng Tùng|Xây dựng một chatroom TCP/);
 
   go('#/course/network/exams');
   assert.match(app.innerHTML, /Giữa kỳ 20121/);

@@ -31,7 +31,7 @@ export function fakeBackend({signedIn = null, remote = {}, questions = [], me = 
     notifications: async () => structuredClone(notices),
     readNotifications: log('readNotifications'),
     upload: log('upload', (uid, file) => `${uid}/${file.name}`), fileUrl: log('fileUrl', path => 'https://kho/' + path),
-    submitContribution: log('submitContribution'), myContributions: async () => [], leaderboard: async () => [{rank: 1, name: 'Bình <b>', count: 3, points: 30, mine: false}],
+    submitContribution: log('submitContribution'), myContributions: async () => [],
     pending: async () => structuredClone(pending), reports: async () => [], users: async () => [],
     review: log('review'), saveCourse: log('saveCourse', 'it9999'), saveNode: log('saveNode', 'net-moi'), saveItem: log('saveItem'), remove: log('remove'), hide: log('hide'), setRole: log('setRole'),
     reply: log('reply'), empathize: log('empathize'), report: log('report'), feedback: log('feedback')

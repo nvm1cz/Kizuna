@@ -41,9 +41,7 @@ svg { flex: none; }
 .nav { display: flex; gap: 6px; margin-left: auto; }
 .nav-link { display: flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 12px; color: var(--muted); font-weight: 600; }
 .nav-link:hover, .nav-link[aria-current] { color: var(--brand); background: var(--brand-soft); }
-.layout { max-width: 1680px; margin: auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 56px; align-items: start; }
-.layout.is-collapsed { grid-template-columns: minmax(0, 1fr) 48px; gap: 40px; }
-.layout.is-single { grid-template-columns: minmax(0, 1fr); }
+.layout { max-width: 1680px; margin: auto; padding: 0 var(--gutter); }
 .content { min-width: 0; min-height: calc(100vh - 170px); padding: var(--page-top) 0 112px; container: page / inline-size; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .narrow { max-width: 780px; margin: auto; }

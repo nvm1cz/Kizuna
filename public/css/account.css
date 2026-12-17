@@ -28,7 +28,7 @@
 .profile-form .btn { margin-top: 6px; }
 
 /* Đóng góp */
-.contribute-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+.contribute-layout { max-width: 820px; }
 .choice { margin: 0 0 18px; padding: 0; border: 0; }
 .choice legend { padding: 0; margin-bottom: 7px; font-weight: 600; }
 .choice .segmented { max-width: 100%; }
@@ -54,49 +54,7 @@
 .when-file { display: none; }
 form:has(input[value=file]:checked) .when-file { display: grid; }
 form:has(input[value=file]:checked) .when-link { display: none; }
-.rank-card { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.rank-card > p { color: var(--muted); font-size: .95rem; }
-.rank-card > strong { font: 800 1.7rem var(--display); color: var(--ok); }
-.rank-card .bar { width: 100%; margin: 6px 0 2px; }
-.rank-icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--ok-soft); color: var(--ok); }
-.rank-card ul { width: 100%; margin: 12px 0; display: grid; }
-.rank-card li { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); color: var(--muted); }
-.rank-card li.is-on { color: var(--ok); font-weight: 600; }
 .contribute-hint { margin-top: 14px; }
-
-/* Bảng xếp hạng bên phải */
-.ranking { position: sticky; top: 76px; padding-top: var(--page-top); display: grid; gap: 18px; }
-.ranking header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.ranking h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.08rem; white-space: nowrap; }
-.ranking h2 svg, .ranking-open svg { color: #b58a2a; }
-.ranking .icon-btn { margin-right: -10px; }
-.ranking .segmented { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; padding: 4px; }
-.ranking .segmented button { padding: 7px 6px; text-align: center; font-size: .95rem; }
-.ranking > .text-link { justify-self: start; font-size: .95rem; }
-.ranking-open { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); }
-.ranking-open:hover { border-color: var(--brand); }
-.ranking-open span { display: none; }
-.ranking-empty { display: grid; justify-items: center; gap: 8px; padding: 14px 0; text-align: center; color: var(--muted); }
-.board { display: grid; gap: 6px; }
-.board li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-radius: 12px; }
-.board li.is-me strong { color: var(--brand); }
-.board li.board-gap { justify-content: center; padding: 0; color: var(--muted); }
-.board-rank { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #eef0f6; font: 700 1rem var(--display); }
-.is-top .board-rank { background: var(--ok); color: #fff; }
-.board-name { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; line-height: 1.4; }
-.board-name small { color: var(--muted); font-size: .875rem; }
-.board-points { font-weight: 700; white-space: nowrap; }
-.ranking .board-name strong { font-size: .95rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Tab Bảng xếp hạng */
-.ranking-page { max-width: 760px; margin: auto; display: grid; gap: 22px; justify-items: start; }
-.ranking-page .board-name strong { color: var(--ink); }
-.ranking-page .board { width: 100%; gap: 10px; }
-.ranking-page .board li { gap: 16px; padding: 14px 20px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
-.ranking-page .board li.is-me { border: 2px solid var(--brand); background: var(--brand-soft); }
-.ranking-page .board-rank { width: 40px; height: 40px; font-size: 1.1rem; }
-.ranking-page .board-points::after { content: ' điểm'; font-weight: 500; }
-.ranking-page .ranking-empty { width: 100%; padding: 48px 24px; border-radius: var(--r); background: var(--panel); border: 1px dashed #cdd2e6; }
 
 /* Quản trị */
 .rows { display: grid; gap: 10px; }

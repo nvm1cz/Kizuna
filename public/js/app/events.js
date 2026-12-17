@@ -8,8 +8,8 @@ import {communitySubmits, empathize, loadCommunity} from './community-flow.js';
 import {contributeSubmits, openFile} from './contribute-flow.js';
 import {showPicked} from './dropzone-flow.js';
 import {drawEdges, highlight} from './map-edges.js';
+import {markToc, onScroll, pinToc, releaseToc} from './toc-spy.js';
 import {openNotice, readAll} from './notice-flow.js';
-import {setPeriod, toggleRanking} from './ranking-flow.js';
 import {closeModal, notify, openModal, render} from './render.js';
 import {enterRoute} from './route-flow.js';
 import {runtime} from './runtime.js';
@@ -36,7 +36,7 @@ const actions = {
     runtime.sync.stateChanged();
     render();
   },
-  'jump': el => scrollTo(el.dataset.target),
+  'jump': el => { pinToc(el.dataset.target); scrollTo(el.dataset.target); },
   'skip': (el, ev) => { ev.preventDefault?.(); document.getElementById('main-content')?.focus(); },
   'reset-courses': () => { state.search = ''; render(); },
   'qa-filter': el => { state.communityFilter = el.dataset.value; render(); },
@@ -63,8 +63,6 @@ const actions = {
   'retry-account': () => enter(state.user),
   'sign-out': signOut,
   'course-scope': el => { state.courseScope = el.dataset.scope; render(); },
-  'toggle-ranking': toggleRanking,
-  'board-period': el => setPeriod(el.dataset.period),
   'open-file': el => openFile(el.dataset.path),
   'open-notice': el => openNotice(el.dataset.id, el.dataset.link),
   'read-all': readAll,
@@ -128,9 +126,6 @@ document.addEventListener('change', ev => {
     showPicked(el);
   } else if (el.dataset.filePath) {
     pickFile(el.dataset.filePath, el.files?.[0]);
-  } else if (el.matches('[data-guide-check]')) {
-    local.guideChecks[el.dataset.guideCheck] = el.checked;
-    runtime.sync.stateChanged();
   }
 });
 
@@ -143,7 +138,10 @@ for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]
   document.addEventListener(on, ev => { const card = ev.target.closest?.('[data-map-node]'); if (card) highlight(card.dataset.mapNode); });
   document.addEventListener(off, ev => { if (ev.target.closest?.('[data-map-node]')) highlight(null); });
 }
-window.addEventListener('resize', drawEdges);
+window.addEventListener('resize', () => { drawEdges(); markToc(); });
+window.addEventListener('scroll', onScroll, {passive: true});
+for (const type of ['wheel', 'touchmove', 'hashchange']) window.addEventListener(type, releaseToc, {passive: true});
+document.addEventListener('keydown', ev => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)) releaseToc(); });
 window.addEventListener('hashchange', () => {
   state.modal = null;
   state.qaExpanded = false;

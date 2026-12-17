@@ -6,7 +6,6 @@ import {collect, draftFields, fieldAt, newItem} from '../views/admin/editor.js';
 import {SPECS} from '../views/admin/specs.js';
 import {loadCommunity} from './community-flow.js';
 import {fileProblem} from './dropzone-flow.js';
-import {loadRanking} from './ranking-flow.js';
 import {notify, render} from './render.js';
 import {runtime} from './runtime.js';
 
@@ -145,7 +144,6 @@ export const adminSubmits = {
     state.admin.rejecting = null;
     if (approve) await refreshContent();
     await loadAdmin();
-    loadRanking();
     notify(approve ? 'Đã đăng tài liệu.' : 'Đã gửi lý do cho người đóng góp.');
   }
 };

@@ -55,19 +55,12 @@ test('chọn ngành lần đầu, môn theo năm, đóng góp, thông báo và q
   assert.equal(backend.calls.some(c => c[0] === 'submitContribution'), false, 'chặn liên kết không phải http');
   await submit('contribute-form', {nodeId: 'net-tcp', title: 'Slide', kind: 'file', file: {name: 'a.pdf', size: 9}});
   assert.deepEqual(backend.calls.find(c => c[0] === 'submitContribution')[1], {nodeId: 'net-tcp', title: 'Slide', note: '', filePath: `${user.id}/a.pdf`});
-  for (const hash of ['#/home', '#/course/network', '#/node/net-foundation', '#/community', '#/contribute', '#/profile', '#/help']) {
+  // Không còn bảng xếp hạng, điểm hay danh hiệu ở bất kỳ trang nào.
+  for (const hash of ['#/home', '#/course/network', '#/node/net-foundation', '#/community', '#/contribute', '#/contribute/ranking', '#/profile', '#/help']) {
     go(hash);
-    assert.match(app.innerHTML, /id="ranking"[\s\S]*Bình &lt;b&gt;/, hash);
+    assert.doesNotMatch(app.innerHTML, /id="ranking"|Bảng xếp hạng|Danh hiệu|điểm danh hiệu|Hạt giống/, hash);
   }
-
-  click({action: 'toggle-ranking'});
-  go('#/home');
-  assert.match(app.innerHTML, /layout is-collapsed[\s\S]*ranking-open/, 'thu gọn được nhớ khi sang trang khác');
-  click({action: 'toggle-ranking'});
-  go('#/contribute/ranking');
-  assert.doesNotMatch(app.innerHTML, /<aside class="ranking"/, 'tab riêng thì ẩn cột bên phải');
-  assert.equal((app.innerHTML.match(/id="ranking"/g) || []).length, 1);
-  assert.match(app.innerHTML, /ranking-page[\s\S]*>Tháng<[\s\S]*Bình &lt;b&gt;/);
+  assert.doesNotMatch(app.innerHTML, /class="tag tag-ok"/, 'menu tài khoản không còn danh hiệu');
 
   // Quản trị viên.
   click({action: 'sign-out'});
@@ -82,22 +75,15 @@ test('chọn ngành lần đầu, môn theo năm, đóng góp, thông báo và q
   await submit('', {decision: 'approve', nodeId: 'net-udp', title: 'Tên mới'}, {form: 'review', id: 'c1'});
   assert.deepEqual(backend.calls.find(c => c[0] === 'review')[1], {id: 'c1', approve: true, nodeId: 'net-udp', title: 'Tên mới', reason: ''});
 
-  // Sửa giảng viên: danh sách con và kiểm tra tổng phần trăm.
+  // Quản trị môn: không còn Giảng viên, Bài tập lớn. Sửa đề: thêm dòng không làm mất chữ đang gõ.
   go('#/admin/content/network');
-  assert.match(app.innerHTML, /Thêm Node[\s\S]*Bùi Trọng Tùng/);
-  click({action: 'edit', kind: 'lecturer'});
-  const typed = {name: 'Thầy A', kind: 'public', 'grading.0.label': 'Giữa kỳ', 'grading.0.weight': '40', 'grading.1.label': 'Cuối kỳ', 'grading.1.weight': '50'};
+  assert.match(app.innerHTML, /Thêm Node[\s\S]*Ôn thi giữa kỳ/);
+  assert.doesNotMatch(app.innerHTML, /Thêm giảng viên|Bùi Trọng Tùng|data-kind="guide"/);
+  click({action: 'edit', kind: 'exam', key: 'mid'});
+  const typed = {note: 'Ghi chú A', 'papers.0.title': 'Đề 1'};
   globalThis.FormData = class { get(k) { return typed[k] ?? ''; } getAll() { return []; } };
-  click({action: 'list-add', path: 'grading'});
-  click({action: 'list-add', path: 'grading'});
-  assert.match(app.innerHTML, /name="name"[^>]*value="Thầy A"/, 'thêm dòng không làm mất chữ đang gõ');
-  await submit('editor-form', typed);
-  assert.equal(backend.calls.some(c => c[0] === 'saveItem'), false, 'tổng 90% thì không lưu');
-  typed['grading.1.weight'] = '60';
-  await submit('editor-form', typed);
-  const saved = backend.calls.find(c => c[0] === 'saveItem');
-  assert.deepEqual(saved.slice(1, 4), ['lecturer', 'network', '']);
-  assert.deepEqual(saved[4].grading, [{label: 'Giữa kỳ', weight: 40}, {label: 'Cuối kỳ', weight: 60}]);
+  click({action: 'list-add', path: 'papers'});
+  assert.match(app.innerHTML, /Ghi chú A/, 'thêm dòng không làm mất chữ đang gõ');
 
   // Thêm Node: tài liệu phải có nguồn hợp lệ.
   click({action: 'edit', kind: 'node'});

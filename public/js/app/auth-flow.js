@@ -4,7 +4,6 @@ import {local, state, openAccount, closeAccount, resetView} from '../core/store.
 import {authMessage} from '../services/backend.js';
 import {loadCommunity} from './community-flow.js';
 import {loadNotices} from './notice-flow.js';
-import {loadRanking} from './ranking-flow.js';
 import {notify, render} from './render.js';
 import {enterRoute} from './route-flow.js';
 import {runtime} from './runtime.js';
@@ -48,7 +47,6 @@ export async function enter(user) {
   enterRoute();
   loadCommunity(true);
   loadNotices();
-  loadRanking();
 }
 
 function leave() {
