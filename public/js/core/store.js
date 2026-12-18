@@ -46,7 +46,9 @@ export const state = {
   modal: null, expanded: new Set(), flashIndex: {}, examTerm: 'mid', openAnswers: new Set(), qaExpanded: false,
   courseFilter: null, filterOpen: false, focusQuestion: null,
   contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices(),
-  qa: emptyCommunity(), qaError: false, busy: false
+  qa: emptyCommunity(), qaError: false, busy: false,
+  // Điểm tài liệu {resourceId: {avg, count, mine}}; null khi máy chủ chưa có phần đánh giá.
+  ratings: null
 };
 
 export const isAdmin = () => state.me?.role === 'admin';
@@ -55,7 +57,7 @@ export const isAdmin = () => state.me?.role === 'admin';
 export function resetView() {
   Object.assign(state, {
     search: '', communitySearch: '', communityFilter: 'all', communitySchool: null, modal: null, expanded: new Set(), flashIndex: {},
-    examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false,
+    examTerm: 'mid', openAnswers: new Set(), qaExpanded: false, qa: emptyCommunity(), qaError: false, ratings: null,
     me: null, courseFilter: null, filterOpen: false, focusQuestion: null, contribute: emptyContribute(), admin: emptyAdmin(), notices: emptyNotices()
   });
 }

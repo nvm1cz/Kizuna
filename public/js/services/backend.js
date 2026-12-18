@@ -92,6 +92,8 @@ export function createBackend(client, home) {
     ask: q => rpc('ask_question', {p_node_id: q.nodeId, p_course_id: q.courseId, p_title: q.title, p_body: q.body}),
     reply: (questionId, body) => rpc('reply_question', {p_question_id: questionId, p_body: body}),
     empathize: (type, id) => rpc('add_empathy', {p_target_type: type, p_target_id: id}),
+    resourceRatings: () => rpc('resource_ratings'),
+    rateResource: (id, stars) => rpc('rate_resource', {p_resource_id: id, p_stars: stars}),
     report: (questionId, reason) => rpc('report_question', {p_question_id: questionId, p_reason: reason}),
     feedback: (rating, body) => rpc('send_feedback', {p_rating: rating, p_body: body}),
 

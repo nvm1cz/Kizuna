@@ -6,7 +6,7 @@ export const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
 export const student = {role: 'user', displayName: 'An', majorId: 'IT1', studyYear: 4, points: 0};
 
-export function fakeBackend({signedIn = null, remote = {}, questions = [], me = student, notices = {unread: 0, items: []}, pending = [], content = seedContent()} = {}) {
+export function fakeBackend({signedIn = null, remote = {}, questions = [], me = student, notices = {unread: 0, items: []}, pending = [], content = seedContent(), ratings = null} = {}) {
   const calls = [];
   let handler = () => {};
   const log = (name, result) => async (...args) => { calls.push([name, ...args]); return typeof result === 'function' ? result(...args) : result; };
@@ -34,7 +34,10 @@ export function fakeBackend({signedIn = null, remote = {}, questions = [], me = 
     submitContribution: log('submitContribution'), myContributions: async () => [],
     pending: async () => structuredClone(pending), reports: async () => [], users: async () => [],
     review: log('review'), saveCourse: log('saveCourse', 'it9999'), saveNode: log('saveNode', 'net-moi'), saveItem: log('saveItem'), remove: log('remove'), hide: log('hide'), setRole: log('setRole'),
-    reply: log('reply'), empathize: log('empathize'), report: log('report'), feedback: log('feedback')
+    reply: log('reply'), empathize: log('empathize'), report: log('report'), feedback: log('feedback'),
+    // ratings = null: máy chủ chưa chạy 13_resource_ratings.sql (hàm không tồn tại).
+    async resourceRatings() { if (!ratings) throw Error('Máy chủ chưa được cập nhật.'); return structuredClone(ratings); },
+    rateResource: log('rateResource', (id, stars) => ({avg: stars, count: 1, mine: stars}))
   };
   return backend;
 }
@@ -53,9 +56,9 @@ export function fakeBrowser(hash, {elements = {}, stored = {}} = {}) {
   return {handlers, store, app};
 }
 
-export async function boot(hash, {user: signedIn = null, options, remote, questions, me, notices, pending, ...env} = {}) {
+export async function boot(hash, {user: signedIn = null, options, remote, questions, me, notices, pending, ratings, ...env} = {}) {
   const {handlers, store, app} = fakeBrowser(hash, env);
-  const backend = fakeBackend({signedIn, remote, questions, me, notices, pending});
+  const backend = fakeBackend({signedIn, remote, questions, me, notices, pending, ratings});
   const {start} = await import('../public/js/app/app.js');
   start(backend, options);
   await settle();

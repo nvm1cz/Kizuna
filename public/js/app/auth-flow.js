@@ -3,6 +3,7 @@ import {setCatalog} from '../core/catalog.js';
 import {local, state, openAccount, closeAccount, resetView} from '../core/store.js';
 import {authMessage} from '../services/backend.js';
 import {loadCommunity} from './community-flow.js';
+import {loadRatings} from './rating-flow.js';
 import {loadNotices} from './notice-flow.js';
 import {notify, render} from './render.js';
 import {enterRoute} from './route-flow.js';
@@ -47,6 +48,7 @@ export async function enter(user) {
   enterRoute();
   loadCommunity(true);
   loadNotices();
+  loadRatings();
 }
 
 function leave() {

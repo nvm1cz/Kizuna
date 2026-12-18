@@ -6,6 +6,7 @@ import {courseFilter} from '../views/home.js';
 import {adminActions, adminSubmits, pickFile} from './admin-flow.js';
 import {authSubmits, enter, saveProfile, setAuthMode, showAuthError, signOut} from './auth-flow.js';
 import {communitySubmits, empathize, loadCommunity} from './community-flow.js';
+import {rate} from './rating-flow.js';
 import {contributeSubmits, openFile} from './contribute-flow.js';
 import {showPicked} from './dropzone-flow.js';
 import {drawEdges, highlight} from './map-edges.js';
@@ -42,6 +43,7 @@ const actions = {
   'qa-show-more': () => { state.qaExpanded = !state.qaExpanded; render(); },
   'toggle-answers': el => { toggle(state.expanded, el.dataset.id); render(); },
   'empathy': empathize,
+  'rate': rate,
   'ask': el => openModal('ask', {nodeId: el.dataset.node || null, courseId: state.communityFilter}),
   'reply': el => openModal('reply', {questionId: el.dataset.id}),
   'report': el => openModal('report', {questionId: el.dataset.id}),

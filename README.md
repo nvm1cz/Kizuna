@@ -60,6 +60,7 @@ supabase/
   10_all_schools.sql    môn đại cương và cơ sở của mọi trường, khoa
   11_demo_exams.sql     đề thi minh họa cho môn chưa có đề (viết tay, mở trang public/de-mau.html)
   12_real_exams.sql     đề thi thật (liên kết Google Drive) cho 10 môn đại cương
+  13_resource_ratings.sql  đánh giá tài liệu của người đã học (chỉ người đã thông suốt chủ đề)
   seed/                 nguồn sinh ra 03, 04, 05, 10 (môn các trường nằm trong seed/more/)
 tests/                  kiểm thử
 scripts/                server xem thử, kiểm tra cú pháp, sinh 03_seed.sql
